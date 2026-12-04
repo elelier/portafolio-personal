@@ -36,7 +36,7 @@ const render = (element, path) => {
 describe('ServiciosPage', () => {
   it('muestra los cinco servicios con precio desde en MXN', () => {
     const { container, cleanup } = render(<ServiciosPage />, '/servicios/');
-    const cards = container.querySelectorAll('.svc-card');
+    const cards = container.querySelectorAll('.svc-row');
     expect(cards).toHaveLength(5);
     expect(container.textContent).toContain(formatPrice('web', 'es'));
     expect(container.textContent).toContain('$18,000 MXN');

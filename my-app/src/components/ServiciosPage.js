@@ -15,55 +15,56 @@ import {
   whatsappLink,
 } from '../data/servicesCatalog';
 import { trackEvent } from './utils/trackEvent';
+import portrait from '../assets/images/profile-picture-elier2.png';
 import '../styles/components/Blog.css';
 import '../styles/components/ServiciosPage.css';
 
-function ServiceCard({ id, language, t }) {
+function ServiceRow({ id, index, language, t }) {
   const service = t.services[id];
   const example = service.example ? getExample(service.example) : null;
   const titleId = `servicio-${id}`;
 
   return (
-    <article className="svc-card" aria-labelledby={titleId}>
-      <header className="svc-card__head">
+    <article className={`svc-row${example ? '' : ' svc-row--no-media'}`} aria-labelledby={titleId}>
+      <div className="svc-row__head">
+        <span className="svc-row__index" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
         <h3 id={titleId}>{service.title}</h3>
-        <p className="svc-card__price">
-          <span>{t.fromLabel}</span>
-          <strong>{formatPrice(id, language)}</strong>
+        <p className="svc-row__price">
+          <span>{t.fromLabel}</span> <strong>{formatPrice(id, language)}</strong>
         </p>
-      </header>
-      <p className="svc-card__for"><span className="visually-hidden">{t.forLabel}: </span>{service.forWho}</p>
-      <ul className="svc-card__includes" aria-label={t.includesLabel}>
-        {service.includes.map((item) => <li key={item}>{item}</li>)}
-      </ul>
-      <p className="svc-card__meta">
-        <span>{t.timeLabel}: {service.time}</span>
-      </p>
-      <p className="svc-card__example">
-        <span>{t.exampleLabel}: </span>
-        {example ? (
-          <>
-            <a href={example.url} target="_blank" rel="noopener noreferrer">{example.name} ↗</a>
-            {example.articleSlug && (
-              <>
-                {' · '}
-                <Link to={blogPath(language, example.articleSlug)}>{t.readArticle}</Link>
-              </>
-            )}
-          </>
-        ) : (
-          <span>{service.exampleText}</span>
-        )}
-      </p>
-      <a
-        className="blog-button svc-card__cta"
-        href={whatsappLink(service.whatsapp)}
-        target="_blank"
-        rel="noopener noreferrer"
-        onClick={() => trackEvent('service_whatsapp_click', { service: id, language })}
-      >
-        <i className="fab fa-whatsapp" aria-hidden="true"></i> {t.askService}
-      </a>
+        <p className="svc-row__time">{service.time}</p>
+      </div>
+      <div className="svc-row__body">
+        <p className="svc-row__story">{service.story}</p>
+        <p className="svc-row__includes">
+          <span className="visually-hidden">{t.includesLabel}: </span>
+          {service.includes.join(' · ')}
+        </p>
+        <p className="svc-row__actions">
+          <a
+            className="svc-row__cta"
+            href={whatsappLink(service.whatsapp)}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => trackEvent('service_whatsapp_click', { service: id, language })}
+          >
+            {t.askService} <span aria-hidden="true">→</span>
+          </a>
+          {example?.articleSlug && (
+            <Link to={blogPath(language, example.articleSlug)} className="svc-row__more">{t.readArticle}</Link>
+          )}
+        </p>
+      </div>
+      {example && (
+        <a
+          className="svc-row__media"
+          href={example.url}
+          {...(example.url.startsWith('/') ? {} : { target: '_blank', rel: 'noopener noreferrer' })}
+        >
+          <img src={example.image} alt="" loading="lazy" decoding="async" />
+          <span>{example.name}{example.url.startsWith('/') ? '' : ' ↗'}</span>
+        </a>
+      )}
     </article>
   );
 }
@@ -166,10 +167,16 @@ function ServiciosPage() {
         locale={OG_LOCALES[language]}
         alternates={[['es', servicesPath('es')], ['en', servicesPath('en')], ['pt-BR', servicesPath('pt-br')], ['x-default', servicesPath('es')]]}
       />
-      <header className="blog-hero svc-hero">
+      <header className="svc-intro">
         <p className="blog-eyebrow">{t.eyebrow}</p>
         <h1>{t.title}</h1>
-        <p className="blog-hero__intro">{t.intro}</p>
+        <div className="svc-intro__letter">
+          <img src={portrait} alt="" width="56" height="56" />
+          <div>
+            <p>{t.intro}</p>
+            <p className="svc-intro__signature">{t.signature}</p>
+          </div>
+        </div>
         <div className="blog-hero__actions">
           <a href="#cuentame" className="blog-button blog-button--primary">{t.primaryCta}</a>
           <a href="#precios" className="blog-button">{t.secondaryCta}</a>
@@ -177,42 +184,33 @@ function ServiciosPage() {
       </header>
 
       <section id="precios" className="svc-section" aria-labelledby="svc-precios-title">
-        <h2 id="svc-precios-title">{t.pricesTitle}</h2>
-        <p className="svc-section__intro">{t.pricesIntro}</p>
-        <div className="svc-grid">
-          {SERVICE_IDS.map((id) => <ServiceCard key={id} id={id} language={language} t={t} />)}
+        <div className="svc-section__head">
+          <h2 id="svc-precios-title">{t.pricesTitle}</h2>
+          <p>{t.pricesIntro}</p>
         </div>
-        <div className="svc-extras">
-          <h3>{t.extrasTitle}</h3>
-          <ul>
-            {t.extras.map((item) => <li key={item}>{item}</li>)}
-          </ul>
+        <div className="svc-list">
+          {SERVICE_IDS.map((id, index) => <ServiceRow key={id} id={id} index={index} language={language} t={t} />)}
         </div>
+        <ul className="svc-notes">
+          {t.extras.map((item) => <li key={item}>{item}</li>)}
+        </ul>
       </section>
 
-      <section className="svc-section" aria-labelledby="svc-steps-title">
-        <h2 id="svc-steps-title">{t.stepsTitle}</h2>
-        <ol className="svc-steps">
-          {t.steps.map((step) => (
-            <li key={step.title}>
-              <strong>{step.title}</strong>
-              <span>{step.text}</span>
-            </li>
-          ))}
-        </ol>
+      <section className="svc-section svc-process" aria-labelledby="svc-process-title">
+        <h2 id="svc-process-title">{t.processTitle}</h2>
+        <p>{t.processText}</p>
       </section>
 
-      <section id="cuentame" className="svc-section svc-section--form" aria-labelledby="svc-form-title">
-        <h2 id="svc-form-title">{t.form.title}</h2>
-        <p className="svc-section__intro">{t.form.intro}</p>
+      <section id="cuentame" className="svc-section svc-contact" aria-labelledby="svc-form-title">
+        <div className="svc-contact__intro">
+          <h2 id="svc-form-title">{t.form.title}</h2>
+          <p>{t.form.intro}</p>
+          <p className="svc-refer-line">
+            {t.referText} <Link to={referPath(language)}>{t.referCta} →</Link>
+          </p>
+        </div>
         <IdeaForm language={language} t={t} />
       </section>
-
-      <aside className="svc-refer" aria-labelledby="svc-refer-title">
-        <h2 id="svc-refer-title">{t.referTitle}</h2>
-        <p>{t.referText}</p>
-        <Link to={referPath(language)} className="blog-button">{t.referCta} →</Link>
-      </aside>
     </main>
   );
 }

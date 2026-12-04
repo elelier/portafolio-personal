@@ -7,6 +7,7 @@ import sevaPreview from '../assets/images/casos-seva-preview.jpg';
 import mtyRespiraPreview from '../assets/images/casos-mtyrespira-preview.jpg';
 import arqidiaPreview from '../assets/images/casos-arqidia-preview.jpg';
 import { SERVICES_SEO, REFER_SEO } from './servicesSeo';
+import chatbotPreview from '../assets/images/servicios-chatbot.jpg';
 import oneClicTripPreview from '../assets/images/casos-oneclictrip-preview.jpg';
 
 export const WHATSAPP_NUMBER = '528117801157';
@@ -50,6 +51,7 @@ const EXAMPLES = {
   seva: { name: 'SeVa', url: 'https://seva-7x5.pages.dev/', image: sevaPreview, articleSlug: 'vender-mis-cosas-con-mi-propia-app' },
   mtyrespira: { name: 'MonterreyRespira', url: 'https://mtyrespira.elelier.com/', image: mtyRespiraPreview },
   arqidia: { name: 'Arqidia', url: 'https://arqidia.mx/', image: arqidiaPreview },
+  chatbot: { name: 'elelier.com', url: '/', image: chatbotPreview },
   oneclictrip: { name: 'OneClicTrip', url: 'https://www.oneclictrip.com/', image: oneClicTripPreview },
 };
 
@@ -63,12 +65,13 @@ const COPY = {
   es: {
     seo: SERVICES_SEO['es'],
     eyebrow: 'Servicios y precios',
-    title: 'Webs, apps, automatizaciones y chatbots para tu negocio',
-    intro: 'Si tienes un negocio, una idea o un proceso que te quita tiempo, te ayudo a resolverlo con tecnología, sin vueltas y con un precio claro desde el inicio.',
+    title: 'Hago software para negocios pequeños, con precio desde el primer mensaje.',
+    intro: 'Soy Elier. Llevo años entre operaciones y producto digital, y lo que más disfruto es tomar algo que hoy se hace a mano, en Excel o en un grupo de WhatsApp, y convertirlo en una herramienta que la gente sí usa. Abajo está lo que hago, cuánto cuesta y cosas que ya están funcionando.',
+    signature: 'Elier Loya · Monterrey, México',
     primaryCta: 'Cuéntame tu idea',
     secondaryCta: 'Ver precios',
-    pricesTitle: 'Qué hago y cuánto cuesta',
-    pricesIntro: 'Precios «desde», sin IVA. El precio final se acuerda antes de empezar, según lo que necesites.',
+    pricesTitle: 'Lo que hago y cuánto cuesta',
+    pricesIntro: 'Precios de entrada, sin IVA. Antes de empezar te paso por escrito el alcance y el precio final.',
     fromLabel: 'Desde',
     timeLabel: 'Tiempo',
     forLabel: 'Para quién',
@@ -79,6 +82,7 @@ const COPY = {
     services: {
       landing: {
         title: 'Landing page',
+        story: 'OneClicTrip es un ejemplo: una sola página que presenta el servicio y lleva a la gente directo a escribir.',
         forWho: 'Para lanzar algo rápido: un negocio, un evento o una promoción en una sola página.',
         includes: ['1 página con tu propuesta, lista para celular', 'Botón de WhatsApp o formulario', 'Publicación con tu dominio y analítica'],
         time: '1 semana',
@@ -87,6 +91,7 @@ const COPY = {
       },
       web: {
         title: 'Sitio web completo',
+        story: 'Arqidia, un despacho de arquitectura, necesitaba mostrar su trabajo y recibir consultas. Le hice un sitio a medida, con SEO y analítica.',
         forWho: 'Negocios que necesitan verse profesionales y recibir mensajes o pedidos.',
         includes: ['Varias secciones o páginas, diseño a medida', 'Formulario o WhatsApp para recibir consultas', 'SEO técnico, analítica y publicación con tu dominio'],
         time: '2 a 4 semanas',
@@ -95,6 +100,7 @@ const COPY = {
       },
       automation: {
         title: 'Automatización o integración',
+        story: 'MonterreyRespira junta datos de calidad del aire de varias fuentes cada pocas horas y los muestra en un mapa, sin que nadie mueva un dedo.',
         forWho: 'Quien repite a mano la misma tarea: copiar datos, mandar avisos, armar reportes.',
         includes: ['1 flujo completo (p. ej. formulario → hoja de cálculo → aviso por WhatsApp)', 'Conexión entre las herramientas que ya usas', 'Guía corta para que lo operes tú'],
         time: '1 semana',
@@ -103,14 +109,16 @@ const COPY = {
       },
       chatbot: {
         title: 'Chatbot con IA',
+        story: 'El chat de esta misma página es mi ejemplo: responde en tres idiomas sobre mi trabajo y te lleva a la sección que buscas.',
         forWho: 'Negocios que responden las mismas preguntas todo el día.',
         includes: ['Bot entrenado con la información de tu negocio', 'En tu web o en WhatsApp', '1 mes de ajustes incluido'],
         time: '1 a 2 semanas',
-        exampleText: 'El chat de este sitio, en 3 idiomas',
+        example: 'chatbot',
         whatsapp: 'Hola Elier, me interesa un chatbot para mi negocio.',
       },
       app: {
         title: 'App a medida',
+        story: 'MiRancho empezó porque mi papá llevaba el ganado en una libreta. Hoy lo registra desde el celular, aunque no haya señal.',
         forWho: 'Ideas o procesos que ya no caben en Excel ni en grupos de WhatsApp.',
         includes: ['Prototipo funcional de 1 flujo principal', 'Lista para usar con personas reales', 'Empieza con una sesión de diagnóstico'],
         time: '3 a 6 semanas',
@@ -124,6 +132,8 @@ const COPY = {
       `Mantenimiento opcional desde ${formatPrice('maintenance', 'es')} al mes: hosting, cambios menores y respaldo.`,
       'No incluye dominio ni costos de terceros (WhatsApp Business, IA de pago) si tu proyecto los necesita.',
     ],
+    processTitle: 'Cómo trabajo',
+    processText: 'Me escribes y platicamos 30 minutos, sin costo. Si veo que puedo ayudarte, te mando alcance, precio y fecha por escrito. Después te enseño avances cada semana hasta que funcione como lo necesitas. Si no es para mí, te lo digo y, si puedo, te recomiendo a alguien.',
     stepsTitle: 'Cómo funciona',
     steps: [
       { title: 'Me cuentas', text: 'Por WhatsApp o con el formulario de abajo. Si no sabes qué necesitas, está bien: para eso es la llamada.' },
@@ -132,7 +142,7 @@ const COPY = {
     ],
     form: {
       title: 'Cuéntame tu idea',
-      intro: 'Cinco preguntas rápidas. Al enviar se abre WhatsApp con tu mensaje listo; te respondo en menos de 24 horas.',
+      intro: 'No necesitas saber qué tecnología quieres. Cuéntame el problema como se lo contarías a un amigo; al enviar se abre WhatsApp con el mensaje listo y te respondo en menos de 24 horas.',
       business: '¿Qué negocio o proyecto tienes?',
       businessPlaceholder: 'Ej. una pastelería, un despacho, una idea de app',
       goal: '¿Qué quieres lograr?',
@@ -155,12 +165,13 @@ const COPY = {
   en: {
     seo: SERVICES_SEO['en'],
     eyebrow: 'Services and pricing',
-    title: 'Websites, apps, automation and chatbots for your business',
-    intro: 'If you have a business, an idea or a process that eats your time, I help you solve it with technology, plainly and with a clear price from day one.',
+    title: 'I build software for small businesses, with a price from the first message.',
+    intro: 'I am Elier. I have spent years between operations and digital product, and what I enjoy most is taking something done by hand, in a spreadsheet or in a WhatsApp group, and turning it into a tool people actually use. Below is what I do, what it costs and things that are already working.',
+    signature: 'Elier Loya · Monterrey, Mexico',
     primaryCta: 'Tell me your idea',
     secondaryCta: 'See pricing',
     pricesTitle: 'What I do and what it costs',
-    pricesIntro: 'Starting prices, before tax. The final price is agreed before we start, based on what you need.',
+    pricesIntro: 'Starting prices, before tax. Before we start I send you the scope and the final price in writing.',
     fromLabel: 'From',
     timeLabel: 'Time',
     forLabel: 'For',
@@ -171,6 +182,7 @@ const COPY = {
     services: {
       landing: {
         title: 'Landing page',
+        story: 'OneClicTrip is an example: a single page that presents the service and takes people straight to a message.',
         forWho: 'To launch something fast: a business, an event or a promotion on a single page.',
         includes: ['1 page with your offer, mobile-ready', 'WhatsApp button or contact form', 'Launch on your domain with analytics'],
         time: '1 week',
@@ -179,6 +191,7 @@ const COPY = {
       },
       web: {
         title: 'Full website',
+        story: 'Arqidia, an architecture studio, needed to show its work and receive inquiries. I built them a custom site with SEO and analytics.',
         forWho: 'Businesses that need to look professional and receive messages or orders.',
         includes: ['Several sections or pages, custom design', 'Form or WhatsApp to receive inquiries', 'Technical SEO, analytics and launch on your domain'],
         time: '2 to 4 weeks',
@@ -187,6 +200,7 @@ const COPY = {
       },
       automation: {
         title: 'Automation or integration',
+        story: 'MonterreyRespira pulls air quality data from several sources every few hours and puts it on a map, without anyone lifting a finger.',
         forWho: 'Anyone repeating the same task by hand: copying data, sending reminders, building reports.',
         includes: ['1 complete flow (e.g. form → spreadsheet → WhatsApp alert)', 'Connected to the tools you already use', 'A short guide so you can run it'],
         time: '1 week',
@@ -195,14 +209,16 @@ const COPY = {
       },
       chatbot: {
         title: 'AI chatbot',
+        story: 'The chat on this very page is my example: it answers in three languages about my work and takes you to the section you need.',
         forWho: 'Businesses answering the same questions all day.',
         includes: ['A bot trained on your business information', 'On your website or WhatsApp', '1 month of adjustments included'],
         time: '1 to 2 weeks',
-        exampleText: 'The chat on this site, in 3 languages',
+        example: 'chatbot',
         whatsapp: 'Hi Elier, I am interested in a chatbot for my business.',
       },
       app: {
         title: 'Custom app',
+        story: 'MiRancho started because my dad tracked his cattle in a notebook. Now he logs it from his phone, even without signal.',
         forWho: 'Ideas or processes that no longer fit in a spreadsheet or a WhatsApp group.',
         includes: ['Working prototype of 1 main flow', 'Ready to use with real people', 'Starts with a discovery session'],
         time: '3 to 6 weeks',
@@ -216,6 +232,8 @@ const COPY = {
       `Optional maintenance from ${formatPrice('maintenance', 'en')} per month: hosting, small changes and backups.`,
       'Domain and third-party costs (WhatsApp Business, paid AI) are not included if your project needs them.',
     ],
+    processTitle: 'How I work',
+    processText: 'You message me and we talk for 30 minutes, free. If I can help, I send you scope, price and date in writing. Then I show you progress every week until it works the way you need. If it is not a fit, I tell you and, if I can, I refer you to someone.',
     stepsTitle: 'How it works',
     steps: [
       { title: 'You tell me', text: 'On WhatsApp or with the form below. If you do not know what you need, that is fine: that is what the call is for.' },
@@ -224,7 +242,7 @@ const COPY = {
     ],
     form: {
       title: 'Tell me your idea',
-      intro: 'Five quick questions. When you send it, WhatsApp opens with your message ready; I reply within 24 hours.',
+      intro: 'You do not need to know which technology you want. Tell me the problem the way you would tell a friend; WhatsApp opens with the message ready and I reply within 24 hours.',
       business: 'What business or project do you have?',
       businessPlaceholder: 'E.g. a bakery, a law office, an app idea',
       goal: 'What do you want to achieve?',
@@ -247,12 +265,13 @@ const COPY = {
   'pt-br': {
     seo: SERVICES_SEO['pt-br'],
     eyebrow: 'Serviços e preços',
-    title: 'Sites, apps, automações e chatbots para o seu negócio',
-    intro: 'Se você tem um negócio, uma ideia ou um processo que toma seu tempo, eu ajudo a resolver com tecnologia, sem enrolação e com preço claro desde o início.',
+    title: 'Faço software para pequenos negócios, com preço desde a primeira mensagem.',
+    intro: 'Sou o Elier. Passei anos entre operações e produto digital, e o que mais gosto é pegar algo que hoje é feito à mão, em planilha ou num grupo de WhatsApp, e transformar numa ferramenta que as pessoas usam de verdade. Abaixo está o que eu faço, quanto custa e coisas que já estão funcionando.',
+    signature: 'Elier Loya · Monterrey, México',
     primaryCta: 'Conte sua ideia',
     secondaryCta: 'Ver preços',
     pricesTitle: 'O que eu faço e quanto custa',
-    pricesIntro: 'Preços a partir de. O valor final é combinado antes de começar, de acordo com o que você precisa.',
+    pricesIntro: 'Preços de entrada. Antes de começar, envio por escrito o escopo e o valor final.',
     fromLabel: 'A partir de',
     timeLabel: 'Prazo',
     forLabel: 'Para quem',
@@ -263,6 +282,7 @@ const COPY = {
     services: {
       landing: {
         title: 'Landing page',
+        story: 'A OneClicTrip é um exemplo: uma página só que apresenta o serviço e leva as pessoas direto a escrever.',
         forWho: 'Para lançar algo rápido: um negócio, um evento ou uma promoção em uma página só.',
         includes: ['1 página com a sua proposta, pronta para celular', 'Botão de WhatsApp ou formulário', 'Publicação no seu domínio com analytics'],
         time: '1 semana',
@@ -271,6 +291,7 @@ const COPY = {
       },
       web: {
         title: 'Site completo',
+        story: 'A Arqidia, um escritório de arquitetura, precisava mostrar seu trabalho e receber contatos. Fiz um site sob medida, com SEO e analytics.',
         forWho: 'Negócios que precisam parecer profissionais e receber mensagens ou pedidos.',
         includes: ['Várias seções ou páginas, design sob medida', 'Formulário ou WhatsApp para receber contatos', 'SEO técnico, analytics e publicação no seu domínio'],
         time: '2 a 4 semanas',
@@ -279,6 +300,7 @@ const COPY = {
       },
       automation: {
         title: 'Automação ou integração',
+        story: 'O MonterreyRespira junta dados de qualidade do ar de várias fontes a cada poucas horas e mostra num mapa, sem ninguém mexer um dedo.',
         forWho: 'Quem repete a mesma tarefa à mão: copiar dados, mandar avisos, montar relatórios.',
         includes: ['1 fluxo completo (ex. formulário → planilha → aviso no WhatsApp)', 'Conexão entre as ferramentas que você já usa', 'Guia curto para você operar'],
         time: '1 semana',
@@ -287,14 +309,16 @@ const COPY = {
       },
       chatbot: {
         title: 'Chatbot com IA',
+        story: 'O chat desta própria página é o meu exemplo: responde em três idiomas sobre o meu trabalho e te leva à seção que você procura.',
         forWho: 'Negócios que respondem as mesmas perguntas o dia todo.',
         includes: ['Bot treinado com as informações do seu negócio', 'No seu site ou no WhatsApp', '1 mês de ajustes incluído'],
         time: '1 a 2 semanas',
-        exampleText: 'O chat deste site, em 3 idiomas',
+        example: 'chatbot',
         whatsapp: 'Olá Elier, tenho interesse em um chatbot para o meu negócio.',
       },
       app: {
         title: 'App sob medida',
+        story: 'O MiRancho começou porque meu pai anotava o gado num caderno. Hoje ele registra pelo celular, mesmo sem sinal.',
         forWho: 'Ideias ou processos que já não cabem em planilha nem em grupo de WhatsApp.',
         includes: ['Protótipo funcional de 1 fluxo principal', 'Pronto para usar com pessoas reais', 'Começa com uma sessão de diagnóstico'],
         time: '3 a 6 semanas',
@@ -308,6 +332,8 @@ const COPY = {
       `Manutenção opcional a partir de ${formatPrice('maintenance', 'pt-br')} por mês: hospedagem, pequenas mudanças e backup.`,
       'Não inclui domínio nem custos de terceiros (WhatsApp Business, IA paga) se o projeto precisar.',
     ],
+    processTitle: 'Como trabalho',
+    processText: 'Você me escreve e conversamos 30 minutos, sem custo. Se eu puder ajudar, envio escopo, preço e prazo por escrito. Depois mostro avanços toda semana até funcionar do jeito que você precisa. Se não for para mim, eu te digo e, se puder, indico alguém.',
     stepsTitle: 'Como funciona',
     steps: [
       { title: 'Você me conta', text: 'Pelo WhatsApp ou pelo formulário abaixo. Se não sabe o que precisa, tudo bem: a conversa serve para isso.' },
@@ -316,7 +342,7 @@ const COPY = {
     ],
     form: {
       title: 'Conte sua ideia',
-      intro: 'Cinco perguntas rápidas. Ao enviar, o WhatsApp abre com sua mensagem pronta; respondo em menos de 24 horas.',
+      intro: 'Você não precisa saber qual tecnologia quer. Me conte o problema como contaria a um amigo; o WhatsApp abre com a mensagem pronta e respondo em menos de 24 horas.',
       business: 'Qual é o seu negócio ou projeto?',
       businessPlaceholder: 'Ex. uma confeitaria, um escritório, uma ideia de app',
       goal: 'O que você quer conseguir?',
