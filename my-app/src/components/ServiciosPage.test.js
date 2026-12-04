@@ -81,3 +81,28 @@ describe('whatsappLink', () => {
     expect(whatsappLink('Hola Elier')).toBe('https://wa.me/528117801157?text=Hola%20Elier');
   });
 });
+
+describe('IdeaForm al cambiar de idioma', () => {
+  it('arma el mensaje con las opciones del idioma actual', () => {
+    const open = jest.spyOn(window, 'open').mockImplementation(() => null);
+    const { container, cleanup } = render(<ServiciosPage />, '/pt-br/servicios/');
+    const textarea = container.querySelector('textarea');
+    const setter = Object.getOwnPropertyDescriptor(window.HTMLTextAreaElement.prototype, 'value').set;
+    act(() => {
+      setter.call(textarea, 'Receber pedidos');
+      textarea.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    const budget = container.querySelectorAll('select')[1];
+    const selectSetter = Object.getOwnPropertyDescriptor(window.HTMLSelectElement.prototype, 'value').set;
+    act(() => {
+      selectSetter.call(budget, '2');
+      budget.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    act(() => {
+      container.querySelector('.svc-form').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    });
+    expect(decodeURIComponent(open.mock.calls[0][0])).toContain('R$ 2.500 a R$ 7.500');
+    open.mockRestore();
+    cleanup();
+  });
+});

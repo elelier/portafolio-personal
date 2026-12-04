@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import React, { useEffect, useState } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import { useLanguage } from '../contexts/LanguageContext';
 import SEO from './SEO';
 import { blogPath } from '../data/blogPosts';
@@ -70,7 +70,8 @@ function ServiceCard({ id, language, t }) {
 
 function IdeaForm({ language, t }) {
   const f = t.form;
-  const [values, setValues] = useState({ business: '', goal: '', today: '', when: f.whenOptions[0], budget: f.budgetOptions[0] });
+  // when y budget guardan el índice de la opción para que sigan siendo válidos al cambiar de idioma.
+  const [values, setValues] = useState({ business: '', goal: '', today: '', when: 0, budget: 0 });
   const [error, setError] = useState('');
 
   const update = (field) => (event) => setValues((current) => ({ ...current, [field]: event.target.value }));
@@ -80,8 +81,8 @@ function IdeaForm({ language, t }) {
     values.business && `• ${f.business} ${values.business}`,
     `• ${f.goal} ${values.goal}`,
     values.today && `• ${f.today} ${values.today}`,
-    `• ${f.when} ${values.when}`,
-    `• ${f.budget}: ${values.budget}`,
+    `• ${f.when} ${f.whenOptions[values.when]}`,
+    `• ${f.budget}: ${f.budgetOptions[values.budget]}`,
   ].filter(Boolean).join('\n');
 
   const handleSubmit = (event) => {
@@ -91,7 +92,7 @@ function IdeaForm({ language, t }) {
       return;
     }
     setError('');
-    trackEvent('idea_form_submit', { language, budget: values.budget, when: values.when });
+    trackEvent('idea_form_submit', { language, budget: f.budgetOptions[values.budget], when: f.whenOptions[values.when] });
     window.open(whatsappLink(buildMessage()), '_blank', 'noopener,noreferrer');
   };
 
@@ -121,14 +122,14 @@ function IdeaForm({ language, t }) {
       <div className="svc-form__row">
         <label>
           <span>{f.when}</span>
-          <select value={values.when} onChange={update('when')}>
-            {f.whenOptions.map((option) => <option key={option}>{option}</option>)}
+          <select value={values.when} onChange={(event) => setValues((current) => ({ ...current, when: Number(event.target.value) }))}>
+            {f.whenOptions.map((option, index) => <option key={option} value={index}>{option}</option>)}
           </select>
         </label>
         <label>
           <span>{f.budget}</span>
-          <select value={values.budget} onChange={update('budget')}>
-            {f.budgetOptions.map((option) => <option key={option}>{option}</option>)}
+          <select value={values.budget} onChange={(event) => setValues((current) => ({ ...current, budget: Number(event.target.value) }))}>
+            {f.budgetOptions.map((option, index) => <option key={option} value={index}>{option}</option>)}
           </select>
         </label>
       </div>
@@ -146,6 +147,14 @@ function IdeaForm({ language, t }) {
 function ServiciosPage() {
   const { language } = useLanguage();
   const t = getServicesCopy(language);
+  const { hash } = useLocation();
+
+  // La página se carga en diferido: al montar, lleva al ancla pedida (p. ej. #cuentame desde /recomienda).
+  useEffect(() => {
+    if (!hash) return;
+    const target = document.getElementById(hash.slice(1));
+    if (target) target.scrollIntoView();
+  }, [hash]);
 
   return (
     <main className="blog-page svc-page">
