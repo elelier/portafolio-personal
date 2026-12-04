@@ -1,0 +1,316 @@
+/* =========================================================
+   Servicios y precios (/servicios) y Recomiéndame (/recomienda)
+   Reusa los tokens y botones del blog (Blog.css).
+   ========================================================= */
+
+.svc-page {
+  scroll-padding-top: 96px;
+}
+
+.svc-page section[id] {
+  scroll-margin-top: 96px;
+}
+
+.svc-hero h1 {
+  max-width: 18ch;
+}
+
+.svc-section {
+  margin-bottom: clamp(40px, 6vw, 72px);
+}
+
+.svc-section h2,
+.svc-refer h2 {
+  margin: 0 0 8px;
+  color: var(--color-text);
+  font-size: clamp(1.6rem, 3vw, 2.2rem);
+  line-height: 1.15;
+  text-align: left;
+}
+
+.svc-section__intro {
+  max-width: 68ch;
+  margin: 0 0 24px;
+  color: var(--blog-muted);
+  line-height: 1.6;
+}
+
+/* ---------- Tarjetas de servicio ---------- */
+
+.svc-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+  gap: clamp(16px, 2.5vw, 24px);
+}
+
+.svc-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: clamp(20px, 2.5vw, 26px);
+  border: 1px solid var(--blog-line);
+  border-radius: var(--blog-radius);
+  background: var(--blog-surface);
+  box-shadow: var(--ui-card-shadow);
+}
+
+.svc-card__head h3 {
+  margin: 0 0 10px;
+  color: var(--color-text);
+  font-size: 1.2rem;
+  line-height: 1.25;
+  text-align: left;
+}
+
+.svc-card__price {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+}
+
+.svc-card__price span {
+  color: var(--blog-muted);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.svc-card__price strong {
+  color: var(--blog-accent);
+  font-size: clamp(1.6rem, 3vw, 2rem);
+  line-height: 1.1;
+}
+
+.svc-card__for {
+  margin: 0;
+  color: var(--color-text);
+  line-height: 1.5;
+}
+
+.svc-card__includes {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--blog-muted);
+  font-size: 0.95rem;
+  line-height: 1.45;
+}
+
+.svc-card__includes li {
+  position: relative;
+  padding-left: 22px;
+}
+
+.svc-card__includes li::before {
+  content: '✓';
+  position: absolute;
+  left: 0;
+  color: var(--blog-accent);
+  font-weight: 800;
+}
+
+.svc-card__meta,
+.svc-card__example {
+  margin: 0;
+  color: var(--blog-muted);
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+.svc-card__example a {
+  color: var(--color-text);
+  font-weight: 700;
+}
+
+.svc-card__cta {
+  margin-top: auto;
+  align-self: stretch;
+}
+
+.svc-extras {
+  margin-top: 24px;
+  padding: 20px 24px;
+  border: 1px dashed var(--blog-line);
+  border-radius: var(--blog-radius);
+}
+
+.svc-extras h3 {
+  margin: 0 0 8px;
+  font-size: 1rem;
+  text-align: left;
+}
+
+.svc-extras ul {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding-left: 20px;
+  color: var(--blog-muted);
+  line-height: 1.5;
+}
+
+/* ---------- Pasos ---------- */
+
+.svc-steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: 16px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: svc-step;
+}
+
+.svc-steps li {
+  display: grid;
+  gap: 6px;
+  padding: 20px;
+  border: 1px solid var(--blog-line);
+  border-radius: var(--blog-radius);
+  background: var(--blog-subtle);
+  counter-increment: svc-step;
+  line-height: 1.5;
+}
+
+.svc-steps li::before {
+  content: counter(svc-step, decimal-leading-zero);
+  color: var(--blog-accent);
+  font-weight: 800;
+}
+
+.svc-steps span {
+  color: var(--blog-muted);
+}
+
+/* ---------- Formulario ---------- */
+
+.svc-form {
+  display: grid;
+  gap: 16px;
+  max-width: 720px;
+  padding: clamp(20px, 3vw, 32px);
+  border: 1px solid var(--blog-line);
+  border-radius: var(--blog-radius);
+  background: var(--blog-surface);
+  box-shadow: var(--ui-card-shadow);
+}
+
+.svc-form label {
+  display: grid;
+  gap: 6px;
+  font-weight: 700;
+}
+
+.svc-form input,
+.svc-form textarea,
+.svc-form select {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid var(--blog-line);
+  border-radius: 10px;
+  background: var(--color-bg, transparent);
+  color: var(--color-text);
+  font: inherit;
+  font-weight: 400;
+}
+
+.svc-form textarea {
+  resize: vertical;
+}
+
+.svc-form input:focus-visible,
+.svc-form textarea:focus-visible,
+.svc-form select:focus-visible,
+.svc-page button:focus-visible {
+  outline: 3px solid var(--ui-focus-ring, rgba(125, 211, 252, 0.55));
+  outline-offset: 2px;
+}
+
+.svc-form__row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 16px;
+}
+
+.svc-form__error {
+  margin: 0;
+  color: #e5484d;
+  font-weight: 700;
+}
+
+.svc-form__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+}
+
+.svc-form__email {
+  color: var(--blog-muted);
+}
+
+/* ---------- Recomiéndame ---------- */
+
+.svc-refer {
+  padding: clamp(20px, 3vw, 32px);
+  border: 1px solid var(--blog-accent);
+  border-radius: var(--blog-radius);
+  background: color-mix(in srgb, var(--blog-accent) 8%, transparent);
+}
+
+.svc-refer p {
+  max-width: 68ch;
+  margin: 0 0 16px;
+  line-height: 1.6;
+}
+
+.refer-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.refer-card {
+  display: grid;
+  gap: 4px;
+  overflow: hidden;
+  padding-bottom: 16px;
+  border: 1px solid var(--blog-line);
+  border-radius: var(--blog-radius);
+  background: var(--blog-surface);
+  color: var(--color-text);
+  text-decoration: none;
+  transition: border-color var(--ui-transition, 180ms ease), transform var(--ui-transition, 180ms ease);
+}
+
+.refer-card:hover,
+.refer-card:focus-visible {
+  border-color: var(--blog-accent);
+  transform: translateY(-3px);
+}
+
+.refer-card img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  margin-bottom: 8px;
+  object-fit: cover;
+  background: #182120;
+}
+
+.refer-card__name {
+  padding: 0 16px;
+  font-weight: 800;
+}
+
+.refer-card__label {
+  padding: 0 16px;
+  color: var(--blog-muted);
+  font-size: 0.92rem;
+  line-height: 1.4;
+}

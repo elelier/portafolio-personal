@@ -26,6 +26,21 @@
     <priority>0.4</priority>
   </url>
   <url>
+    <loc>https://elelier.com/servicios/</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://elelier.com/en/servicios/</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://elelier.com/pt-br/servicios/</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://elelier.com/blog/</loc>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>

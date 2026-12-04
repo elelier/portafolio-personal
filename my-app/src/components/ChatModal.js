@@ -28,6 +28,7 @@ export const getSectionShortcuts = (language) => {
   const nav = getNavigationContent(language);
   const items = Object.fromEntries([...nav.primary, ...nav.secondary].map((item) => [item.key, item]));
   items.contact = { key: 'contact', label: nav.footerContact, target: 'contacto' };
+  items.comoTrabajo = { key: 'comoTrabajo', label: nav.howIWork, target: 'como-trabajo' };
   return SECTION_SHORTCUTS.map((shortcut) => ({ ...shortcut, label: items[shortcut.key].label, target: items[shortcut.key].target }));
 };
 

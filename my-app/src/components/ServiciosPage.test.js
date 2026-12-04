@@ -1,0 +1,83 @@
+import React, { act } from 'react';
+import { createRoot } from 'react-dom/client';
+import { MemoryRouter } from 'react-router-dom';
+import { HelmetProvider } from 'react-helmet-async';
+import ServiciosPage from './ServiciosPage';
+import RecomiendaPage from './RecomiendaPage';
+import { LanguageProvider } from '../contexts/LanguageContext';
+import { formatPrice, whatsappLink } from '../data/servicesCatalog';
+
+jest.mock('react-helmet-async');
+
+globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+
+const render = (element, path) => {
+  const container = document.createElement('div');
+  document.body.appendChild(container);
+  const root = createRoot(container);
+  act(() => {
+    root.render(
+      <HelmetProvider>
+        <MemoryRouter initialEntries={[path]}>
+          <LanguageProvider>{element}</LanguageProvider>
+        </MemoryRouter>
+      </HelmetProvider>
+    );
+  });
+  return {
+    container,
+    cleanup: () => {
+      act(() => root.unmount());
+      container.remove();
+    },
+  };
+};
+
+describe('ServiciosPage', () => {
+  it('muestra los cuatro servicios con precio desde en MXN', () => {
+    const { container, cleanup } = render(<ServiciosPage />, '/servicios/');
+    const cards = container.querySelectorAll('.svc-card');
+    expect(cards).toHaveLength(4);
+    expect(container.textContent).toContain(formatPrice('web', 'es'));
+    expect(container.textContent).toContain('$25,000 MXN');
+    expect(container.querySelector('#cuentame form, #cuentame .svc-form')).not.toBeNull();
+    cleanup();
+  });
+
+  it('usa reales en portugués', () => {
+    const { container, cleanup } = render(<ServiciosPage />, '/pt-br/servicios/');
+    expect(container.textContent).toContain('R$ 1.500');
+    expect(container.textContent).toContain('Conte sua ideia');
+    cleanup();
+  });
+
+  it('pide al menos el objetivo antes de abrir WhatsApp', () => {
+    const open = jest.spyOn(window, 'open').mockImplementation(() => null);
+    const { container, cleanup } = render(<ServiciosPage />, '/servicios/');
+    const form = container.querySelector('.svc-form');
+    act(() => {
+      form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    });
+    expect(open).not.toHaveBeenCalled();
+    expect(container.querySelector('[role="alert"]').textContent).toContain('qué quieres lograr');
+    open.mockRestore();
+    cleanup();
+  });
+});
+
+describe('RecomiendaPage', () => {
+  it('ofrece compartir por WhatsApp con el link de la página', () => {
+    const { container, cleanup } = render(<RecomiendaPage />, '/recomienda/');
+    const share = container.querySelector('a[href^="https://wa.me/?text="]');
+    expect(share).not.toBeNull();
+    expect(decodeURIComponent(share.getAttribute('href'))).toContain('https://elelier.com/recomienda/?ref=share');
+    expect(container.querySelectorAll('.refer-card')).toHaveLength(4);
+    cleanup();
+  });
+});
+
+describe('whatsappLink', () => {
+  it('codifica el texto', () => {
+    expect(whatsappLink('Hola Elier')).toBe('https://wa.me/528117801157?text=Hola%20Elier');
+  });
+});

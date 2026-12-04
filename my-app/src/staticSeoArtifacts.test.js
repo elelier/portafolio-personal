@@ -54,6 +54,7 @@ describe('static SEO artifacts', () => {
     expect(extractSitemapPaths(sitemap)).toEqual(INDEXABLE_SITEMAP_PATHS);
     expect(extractSitemapPaths(sitemap)).toEqual([
       '/', '/en/', '/pt-br/', '/privacy-policy/', '/terms-of-service/',
+      '/servicios/', '/en/servicios/', '/pt-br/servicios/',
       '/blog/', '/blog/app-rancho-de-mi-papa/',
       '/en/blog/app-rancho-de-mi-papa/', '/pt-br/blog/app-rancho-de-mi-papa/',
       '/blog/vender-mis-cosas-con-mi-propia-app/', '/en/blog/vender-mis-cosas-con-mi-propia-app/',

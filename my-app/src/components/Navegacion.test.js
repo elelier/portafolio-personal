@@ -161,7 +161,7 @@ describe('Navegacion', () => {
       .map((element) => element.textContent.replace('⌄', '').trim())
       .filter(Boolean);
 
-    expect(links).toEqual(['Soluciones', 'Casos reales', 'Cómo trabajo', 'Más sobre mí', 'Conversemos']);
+    expect(links).toEqual(['Soluciones', 'Casos reales', 'Precios', 'Más sobre mí', 'Conversemos']);
     expect(container.querySelector('.nav-links .fa-home')).toBeNull();
 
     const moreButton = container.querySelector('.nav-secondary-toggle');

@@ -1,5 +1,6 @@
 import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
+import { MemoryRouter } from 'react-router-dom';
 import HeroBanner from './HeroBanner';
 import { LanguageContext } from '../contexts/LanguageContext';
 import { ThemeContext } from '../contexts/ThemeContext';
@@ -13,11 +14,13 @@ const renderHero = (language = 'es') => {
 
   act(() => {
     root.render(
-      <LanguageContext.Provider value={{ language }}>
-        <ThemeContext.Provider value={{ currentTheme: 'light' }}>
-          <HeroBanner />
-        </ThemeContext.Provider>
-      </LanguageContext.Provider>
+      <MemoryRouter>
+        <LanguageContext.Provider value={{ language }}>
+          <ThemeContext.Provider value={{ currentTheme: 'light' }}>
+            <HeroBanner />
+          </ThemeContext.Provider>
+        </LanguageContext.Provider>
+      </MemoryRouter>
     );
   });
 
@@ -73,7 +76,7 @@ describe('HeroBanner', () => {
     const { container, cleanup } = renderHero('es');
 
     expect(container.textContent).toContain('Transformo procesos complicados en soluciones que realmente funcionan.');
-    expect(container.textContent).toContain('con claridad y ejecución visible');
+    expect(container.textContent).toContain('con precio claro desde el inicio');
     expect(container.textContent).not.toContain('sin humo');
     expect(container.textContent).not.toContain('Solo tomo proyectos con foco');
     expect(container.textContent).not.toContain('producto digital funcional en semanas, no meses');
@@ -135,8 +138,8 @@ describe('HeroBanner', () => {
     const { container, cleanup } = renderHero('en');
 
     expect(container.textContent).toContain('I turn complex business processes into digital solutions that actually work');
-    expect(container.textContent).toContain('I combine operations, product thinking and practical technology');
-    expect(container.textContent).toContain('help teams move faster, make better decisions and solve real business problems');
+    expect(container.textContent).toContain('I build websites, apps, automation and AI chatbots');
+    expect(container.textContent).toContain('from idea to something that works');
     expect(container.textContent).not.toContain('working digital product in weeks, not months');
     expect(container.textContent).not.toContain('turn your business idea into a working digital product');
     expect(container.querySelector('.hero-button').textContent).toContain('Let’s connect');
