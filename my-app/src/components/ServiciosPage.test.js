@@ -34,19 +34,20 @@ const render = (element, path) => {
 };
 
 describe('ServiciosPage', () => {
-  it('muestra los cuatro servicios con precio desde en MXN', () => {
+  it('muestra los cinco servicios con precio desde en MXN', () => {
     const { container, cleanup } = render(<ServiciosPage />, '/servicios/');
     const cards = container.querySelectorAll('.svc-card');
-    expect(cards).toHaveLength(4);
+    expect(cards).toHaveLength(5);
     expect(container.textContent).toContain(formatPrice('web', 'es'));
-    expect(container.textContent).toContain('$25,000 MXN');
+    expect(container.textContent).toContain('$18,000 MXN');
+    expect(container.textContent).toContain('$40,000 MXN');
     expect(container.querySelector('#cuentame form, #cuentame .svc-form')).not.toBeNull();
     cleanup();
   });
 
   it('usa reales en portugués', () => {
     const { container, cleanup } = render(<ServiciosPage />, '/pt-br/servicios/');
-    expect(container.textContent).toContain('R$ 1.500');
+    expect(container.textContent).toContain('R$ 4.500');
     expect(container.textContent).toContain('Conte sua ideia');
     cleanup();
   });
@@ -101,7 +102,7 @@ describe('IdeaForm al cambiar de idioma', () => {
     act(() => {
       container.querySelector('.svc-form').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
     });
-    expect(decodeURIComponent(open.mock.calls[0][0])).toContain('R$ 2.500 a R$ 7.500');
+    expect(decodeURIComponent(open.mock.calls[0][0])).toContain('R$ 4.000 a R$ 10.000');
     open.mockRestore();
     cleanup();
   });

@@ -28,11 +28,12 @@ export function whatsappLink(text, number = WHATSAPP_NUMBER) {
 }
 
 const PRICES = {
-  web: { mxn: 6000, brl: 1500 },
-  automation: { mxn: 5000, brl: 1200 },
-  chatbot: { mxn: 8000, brl: 2000 },
-  app: { mxn: 25000, brl: 6000 },
-  maintenance: { mxn: 800, brl: 200 },
+  landing: { mxn: 8000, brl: 2000 },
+  web: { mxn: 18000, brl: 4500 },
+  automation: { mxn: 8000, brl: 2000 },
+  chatbot: { mxn: 12000, brl: 3000 },
+  app: { mxn: 40000, brl: 10000 },
+  maintenance: { mxn: 1200, brl: 300 },
 };
 
 export function formatPrice(serviceId, language = 'es') {
@@ -56,7 +57,7 @@ export function getExample(id) {
   return EXAMPLES[id];
 }
 
-export const SERVICE_IDS = ['web', 'automation', 'chatbot', 'app'];
+export const SERVICE_IDS = ['landing', 'web', 'automation', 'chatbot', 'app'];
 
 const COPY = {
   es: {
@@ -76,20 +77,28 @@ const COPY = {
     readArticle: 'Leer cómo lo hice',
     askService: 'Lo quiero',
     services: {
+      landing: {
+        title: 'Landing page',
+        forWho: 'Para lanzar algo rápido: un negocio, un evento o una promoción en una sola página.',
+        includes: ['1 página con tu propuesta, lista para celular', 'Botón de WhatsApp o formulario', 'Publicación con tu dominio y analítica'],
+        time: '1 semana',
+        example: 'oneclictrip',
+        whatsapp: 'Hola Elier, me interesa una landing page.',
+      },
       web: {
-        title: 'Web o landing',
+        title: 'Sitio web completo',
         forWho: 'Negocios que necesitan verse profesionales y recibir mensajes o pedidos.',
-        includes: ['Hasta 5 secciones, lista para celular', 'Botón de WhatsApp o formulario', 'SEO básico y publicación con tu dominio'],
-        time: '1 a 2 semanas',
+        includes: ['Varias secciones o páginas, diseño a medida', 'Formulario o WhatsApp para recibir consultas', 'SEO técnico, analítica y publicación con tu dominio'],
+        time: '2 a 4 semanas',
         example: 'arqidia',
-        whatsapp: 'Hola Elier, me interesa una página web para mi negocio.',
+        whatsapp: 'Hola Elier, me interesa un sitio web para mi negocio.',
       },
       automation: {
         title: 'Automatización o integración',
         forWho: 'Quien repite a mano la misma tarea: copiar datos, mandar avisos, armar reportes.',
         includes: ['1 flujo completo (p. ej. formulario → hoja de cálculo → aviso por WhatsApp)', 'Conexión entre las herramientas que ya usas', 'Guía corta para que lo operes tú'],
         time: '1 semana',
-        example: 'oneclictrip',
+        example: 'mtyrespira',
         whatsapp: 'Hola Elier, quiero automatizar una tarea de mi negocio.',
       },
       chatbot: {
@@ -133,7 +142,7 @@ const COPY = {
       when: '¿Para cuándo lo necesitas?',
       whenOptions: ['Lo antes posible', 'En 1 a 2 meses', 'Sin prisa, estoy explorando'],
       budget: 'Presupuesto aproximado',
-      budgetOptions: ['No sé todavía', 'Menos de $10,000 MXN', '$10,000 a $30,000 MXN', 'Más de $30,000 MXN'],
+      budgetOptions: ['No sé todavía', 'Menos de $15,000 MXN', '$15,000 a $40,000 MXN', 'Más de $40,000 MXN'],
       submit: 'Enviar por WhatsApp',
       email: `O escríbeme a ${CONTACT_EMAIL}`,
       messageIntro: 'Hola Elier, te escribo desde elelier.com.',
@@ -160,11 +169,19 @@ const COPY = {
     readArticle: 'Read how I built it',
     askService: 'I want this',
     services: {
+      landing: {
+        title: 'Landing page',
+        forWho: 'To launch something fast: a business, an event or a promotion on a single page.',
+        includes: ['1 page with your offer, mobile-ready', 'WhatsApp button or contact form', 'Launch on your domain with analytics'],
+        time: '1 week',
+        example: 'oneclictrip',
+        whatsapp: 'Hi Elier, I am interested in a landing page.',
+      },
       web: {
-        title: 'Website or landing page',
+        title: 'Full website',
         forWho: 'Businesses that need to look professional and receive messages or orders.',
-        includes: ['Up to 5 sections, mobile-ready', 'WhatsApp button or contact form', 'Basic SEO and launch on your domain'],
-        time: '1 to 2 weeks',
+        includes: ['Several sections or pages, custom design', 'Form or WhatsApp to receive inquiries', 'Technical SEO, analytics and launch on your domain'],
+        time: '2 to 4 weeks',
         example: 'arqidia',
         whatsapp: 'Hi Elier, I am interested in a website for my business.',
       },
@@ -173,7 +190,7 @@ const COPY = {
         forWho: 'Anyone repeating the same task by hand: copying data, sending reminders, building reports.',
         includes: ['1 complete flow (e.g. form → spreadsheet → WhatsApp alert)', 'Connected to the tools you already use', 'A short guide so you can run it'],
         time: '1 week',
-        example: 'oneclictrip',
+        example: 'mtyrespira',
         whatsapp: 'Hi Elier, I want to automate a task in my business.',
       },
       chatbot: {
@@ -217,7 +234,7 @@ const COPY = {
       when: 'When do you need it?',
       whenOptions: ['As soon as possible', 'In 1 to 2 months', 'No rush, just exploring'],
       budget: 'Approximate budget',
-      budgetOptions: ['Not sure yet', 'Under $10,000 MXN', '$10,000 to $30,000 MXN', 'Over $30,000 MXN'],
+      budgetOptions: ['Not sure yet', 'Under $15,000 MXN', '$15,000 to $40,000 MXN', 'Over $40,000 MXN'],
       submit: 'Send on WhatsApp',
       email: `Or email me at ${CONTACT_EMAIL}`,
       messageIntro: 'Hi Elier, I am writing from elelier.com.',
@@ -244,11 +261,19 @@ const COPY = {
     readArticle: 'Ler como eu fiz',
     askService: 'Quero este',
     services: {
+      landing: {
+        title: 'Landing page',
+        forWho: 'Para lançar algo rápido: um negócio, um evento ou uma promoção em uma página só.',
+        includes: ['1 página com a sua proposta, pronta para celular', 'Botão de WhatsApp ou formulário', 'Publicação no seu domínio com analytics'],
+        time: '1 semana',
+        example: 'oneclictrip',
+        whatsapp: 'Olá Elier, tenho interesse em uma landing page.',
+      },
       web: {
-        title: 'Site ou landing page',
+        title: 'Site completo',
         forWho: 'Negócios que precisam parecer profissionais e receber mensagens ou pedidos.',
-        includes: ['Até 5 seções, pronto para celular', 'Botão de WhatsApp ou formulário', 'SEO básico e publicação no seu domínio'],
-        time: '1 a 2 semanas',
+        includes: ['Várias seções ou páginas, design sob medida', 'Formulário ou WhatsApp para receber contatos', 'SEO técnico, analytics e publicação no seu domínio'],
+        time: '2 a 4 semanas',
         example: 'arqidia',
         whatsapp: 'Olá Elier, tenho interesse em um site para o meu negócio.',
       },
@@ -257,7 +282,7 @@ const COPY = {
         forWho: 'Quem repete a mesma tarefa à mão: copiar dados, mandar avisos, montar relatórios.',
         includes: ['1 fluxo completo (ex. formulário → planilha → aviso no WhatsApp)', 'Conexão entre as ferramentas que você já usa', 'Guia curto para você operar'],
         time: '1 semana',
-        example: 'oneclictrip',
+        example: 'mtyrespira',
         whatsapp: 'Olá Elier, quero automatizar uma tarefa do meu negócio.',
       },
       chatbot: {
@@ -301,7 +326,7 @@ const COPY = {
       when: 'Para quando você precisa?',
       whenOptions: ['O quanto antes', 'Em 1 a 2 meses', 'Sem pressa, estou explorando'],
       budget: 'Orçamento aproximado',
-      budgetOptions: ['Ainda não sei', 'Até R$ 2.500', 'R$ 2.500 a R$ 7.500', 'Mais de R$ 7.500'],
+      budgetOptions: ['Ainda não sei', 'Até R$ 4.000', 'R$ 4.000 a R$ 10.000', 'Mais de R$ 10.000'],
       submit: 'Enviar pelo WhatsApp',
       email: `Ou escreva para ${CONTACT_EMAIL}`,
       messageIntro: 'Olá Elier, estou escrevendo pelo elelier.com.',

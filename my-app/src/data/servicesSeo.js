@@ -4,15 +4,15 @@
 const SERVICES_SEO = {
   'es': {
     title: 'Servicios y precios: webs, apps, automatizaciones y chatbots | Elier Loya',
-    description: 'Webs, apps a medida, automatizaciones y chatbots con IA para negocios. Precios desde $5,000 MXN, ejemplos reales y una primera llamada gratis.',
+    description: 'Webs, apps a medida, automatizaciones y chatbots con IA para negocios. Precios desde $8,000 MXN, ejemplos reales y una primera llamada gratis.',
   },
   'en': {
     title: 'Services and pricing: websites, apps, automation and chatbots | Elier Loya',
-    description: 'Websites, custom apps, automation and AI chatbots for small businesses. Prices from $5,000 MXN, real examples and a free first call.',
+    description: 'Websites, custom apps, automation and AI chatbots for small businesses. Prices from $8,000 MXN, real examples and a free first call.',
   },
   'pt-br': {
     title: 'Serviços e preços: sites, apps, automações e chatbots | Elier Loya',
-    description: 'Sites, apps sob medida, automações e chatbots com IA para pequenos negócios. Preços a partir de R$ 1.200, exemplos reais e primeira conversa grátis.',
+    description: 'Sites, apps sob medida, automações e chatbots com IA para pequenos negócios. Preços a partir de R$ 2.000, exemplos reais e primeira conversa grátis.',
   },
 };
 
