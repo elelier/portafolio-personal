@@ -65,8 +65,8 @@ const COPY = {
   es: {
     seo: SERVICES_SEO['es'],
     eyebrow: 'Servicios y precios',
-    title: 'Hago software para negocios pequeños, con precio desde el primer mensaje.',
-    intro: 'Soy Elier. Llevo años entre operaciones y producto digital, y lo que más disfruto es tomar algo que hoy se hace a mano, en Excel o en un grupo de WhatsApp, y convertirlo en una herramienta que la gente sí usa. Abajo está lo que hago, cuánto cuesta y cosas que ya están funcionando.',
+    title: 'Hago software para negocios pequeños. Y te digo el precio antes de empezar.',
+    intro: 'Soy Elier. Me gusta tomar lo que hoy se hace a mano, en Excel o en un grupo de WhatsApp, y convertirlo en una herramienta que la gente sí usa. Estos son mis precios y cosas que ya funcionan.',
     signature: 'Elier Loya · Monterrey, México',
     primaryCta: 'Cuéntame tu idea',
     secondaryCta: 'Ver precios',
@@ -78,10 +78,12 @@ const COPY = {
     includesLabel: 'Incluye',
     exampleLabel: 'Ejemplo real',
     readArticle: 'Leer cómo lo hice',
-    askService: 'Lo quiero',
+    askService: 'Cotizar por WhatsApp',
+    quoteFrom: 'Ilse Jasso, marketing de OneClicTrip',
     services: {
       landing: {
         title: 'Landing page',
+        quote: 'No sólo te enfocas en que algo se vea bonito, sino en entender el problema, pensar en las personas que lo van a usar y construir algo que realmente funcione.',
         story: 'OneClicTrip es un ejemplo: una sola página que presenta el servicio y lleva a la gente directo a escribir.',
         forWho: 'Para lanzar algo rápido: un negocio, un evento o una promoción en una sola página.',
         includes: ['1 página con tu propuesta, lista para celular', 'Botón de WhatsApp o formulario', 'Publicación con tu dominio y analítica'],
@@ -165,8 +167,8 @@ const COPY = {
   en: {
     seo: SERVICES_SEO['en'],
     eyebrow: 'Services and pricing',
-    title: 'I build software for small businesses, with a price from the first message.',
-    intro: 'I am Elier. I have spent years between operations and digital product, and what I enjoy most is taking something done by hand, in a spreadsheet or in a WhatsApp group, and turning it into a tool people actually use. Below is what I do, what it costs and things that are already working.',
+    title: 'I build software for small businesses. And I tell you the price before we start.',
+    intro: 'I am Elier. I like taking what is done by hand, in a spreadsheet or in a WhatsApp group, and turning it into a tool people actually use. Here are my prices and things that already work.',
     signature: 'Elier Loya · Monterrey, Mexico',
     primaryCta: 'Tell me your idea',
     secondaryCta: 'See pricing',
@@ -178,10 +180,12 @@ const COPY = {
     includesLabel: 'Includes',
     exampleLabel: 'Real example',
     readArticle: 'Read how I built it',
-    askService: 'I want this',
+    askService: 'Get a quote on WhatsApp',
+    quoteFrom: 'Ilse Jasso, marketing at OneClicTrip',
     services: {
       landing: {
         title: 'Landing page',
+        quote: 'You don\'t just focus on making something look nice, but on understanding the problem, thinking about the people who will use it, and building something that really works.',
         story: 'OneClicTrip is an example: a single page that presents the service and takes people straight to a message.',
         forWho: 'To launch something fast: a business, an event or a promotion on a single page.',
         includes: ['1 page with your offer, mobile-ready', 'WhatsApp button or contact form', 'Launch on your domain with analytics'],
@@ -265,8 +269,8 @@ const COPY = {
   'pt-br': {
     seo: SERVICES_SEO['pt-br'],
     eyebrow: 'Serviços e preços',
-    title: 'Faço software para pequenos negócios, com preço desde a primeira mensagem.',
-    intro: 'Sou o Elier. Passei anos entre operações e produto digital, e o que mais gosto é pegar algo que hoje é feito à mão, em planilha ou num grupo de WhatsApp, e transformar numa ferramenta que as pessoas usam de verdade. Abaixo está o que eu faço, quanto custa e coisas que já estão funcionando.',
+    title: 'Faço software para pequenos negócios. E digo o preço antes de começar.',
+    intro: 'Sou o Elier. Gosto de pegar o que hoje é feito à mão, em planilha ou num grupo de WhatsApp, e transformar numa ferramenta que as pessoas usam de verdade. Aqui estão meus preços e coisas que já funcionam.',
     signature: 'Elier Loya · Monterrey, México',
     primaryCta: 'Conte sua ideia',
     secondaryCta: 'Ver preços',
@@ -278,10 +282,12 @@ const COPY = {
     includesLabel: 'Inclui',
     exampleLabel: 'Exemplo real',
     readArticle: 'Ler como eu fiz',
-    askService: 'Quero este',
+    askService: 'Pedir orçamento no WhatsApp',
+    quoteFrom: 'Ilse Jasso, marketing da OneClicTrip',
     services: {
       landing: {
         title: 'Landing page',
+        quote: 'Você não se preocupa apenas em deixar algo bonito; procura entender o problema, pensar nas pessoas que vão usar a solução e construir algo que realmente funcione.',
         story: 'A OneClicTrip é um exemplo: uma página só que apresenta o serviço e leva as pessoas direto a escrever.',
         forWho: 'Para lançar algo rápido: um negócio, um evento ou uma promoção em uma página só.',
         includes: ['1 página com a sua proposta, pronta para celular', 'Botão de WhatsApp ou formulário', 'Publicação no seu domínio com analytics'],

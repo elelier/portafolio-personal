@@ -25,10 +25,10 @@ function ServiceRow({ id, index, language, t }) {
   const titleId = `servicio-${id}`;
 
   return (
-    <article className={`svc-row${example ? '' : ' svc-row--no-media'}`} aria-labelledby={titleId}>
+    <article id={`servicio-${id}`} className={`svc-row${example ? '' : ' svc-row--no-media'}`} aria-labelledby={`${titleId}-title`}>
       <div className="svc-row__head">
         <span className="svc-row__index" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
-        <h3 id={titleId}>{service.title}</h3>
+        <h3 id={`${titleId}-title`}>{service.title}</h3>
         <p className="svc-row__price">
           <span>{t.fromLabel}</span> <strong>{formatPrice(id, language)}</strong>
         </p>
@@ -36,6 +36,12 @@ function ServiceRow({ id, index, language, t }) {
       </div>
       <div className="svc-row__body">
         <p className="svc-row__story">{service.story}</p>
+        {service.quote && (
+          <figure className="svc-row__quote">
+            <blockquote>“{service.quote}”</blockquote>
+            <figcaption>{t.quoteFrom}</figcaption>
+          </figure>
+        )}
         <p className="svc-row__includes">
           <span className="visually-hidden">{t.includesLabel}: </span>
           {service.includes.join(' · ')}
@@ -177,9 +183,18 @@ function ServiciosPage() {
             <p className="svc-intro__signature">{t.signature}</p>
           </div>
         </div>
+        <ul className="svc-index" aria-label={t.pricesTitle}>
+          {SERVICE_IDS.map((id) => (
+            <li key={id}>
+              <a href={`#servicio-${id}`}>
+                <span>{t.services[id].title}</span>
+                <strong>{formatPrice(id, language)}</strong>
+              </a>
+            </li>
+          ))}
+        </ul>
         <div className="blog-hero__actions">
           <a href="#cuentame" className="blog-button blog-button--primary">{t.primaryCta}</a>
-          <a href="#precios" className="blog-button">{t.secondaryCta}</a>
         </div>
       </header>
 

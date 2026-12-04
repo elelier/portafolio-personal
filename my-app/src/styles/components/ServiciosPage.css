@@ -295,8 +295,8 @@
   .svc-row--no-media {
     grid-template-columns: 1fr;
     grid-template-areas:
-      'media'
       'head'
+      'media'
       'body';
     gap: 14px;
   }
@@ -315,6 +315,81 @@
   .svc-intro__letter img {
     width: 44px;
     height: 44px;
+  }
+}
+
+
+/* Índice de precios bajo la intro: todo el menú de un vistazo, con salto a cada fila. */
+.svc-index {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
+  gap: 0;
+  max-width: 880px;
+  margin: 0 0 28px;
+  padding: 0;
+  border-top: 1px solid var(--blog-line);
+  list-style: none;
+}
+
+.svc-index a {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  height: 100%;
+  padding: 12px 14px 12px 0;
+  border-bottom: 1px solid var(--blog-line);
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.svc-index span {
+  color: var(--blog-muted);
+  font-size: 0.85rem;
+}
+
+.svc-index strong {
+  font-size: 1.05rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.svc-index a:hover strong,
+.svc-index a:focus-visible strong {
+  color: var(--blog-accent);
+}
+
+.svc-row {
+  scroll-margin-top: 88px;
+}
+
+.svc-row__quote {
+  margin: 0 0 16px;
+  padding-left: 16px;
+  border-left: 3px solid var(--blog-accent);
+}
+
+.svc-row__quote blockquote {
+  margin: 0 0 6px;
+  color: var(--color-text);
+  font-style: italic;
+  line-height: 1.55;
+}
+
+.svc-row__quote figcaption {
+  color: var(--blog-muted);
+  font-size: 0.85rem;
+}
+
+@media (max-width: 640px) {
+  .svc-index {
+    grid-template-columns: 1fr;
+  }
+
+  .svc-index a {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: baseline;
+    padding: 10px 0;
   }
 }
 
