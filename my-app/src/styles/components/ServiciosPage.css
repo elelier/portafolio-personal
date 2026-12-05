@@ -331,9 +331,17 @@
   list-style: none;
 }
 
+.svc-index li {
+  display: flex;
+}
+
+/* Nombre arriba y precio abajo: todos los precios quedan en la misma línea
+   aunque algún nombre ocupe dos renglones. */
 .svc-index a {
   display: flex;
+  flex: 1;
   flex-direction: column;
+  justify-content: space-between;
   gap: 2px;
   height: 100%;
   padding: 12px 14px 12px 0;
