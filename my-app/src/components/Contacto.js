@@ -1,16 +1,15 @@
 // Contacto.js
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { useLocation } from 'react-router-dom';
 import { useLanguage } from '../contexts/LanguageContext';
 import { usePrefersReducedMotion } from './utils/generalUtils';
 import { getCvRoute } from '../config/cvRoutes';
+import { ContactSecurityError, useContactSubmit } from './utils/useContactSubmit';
 import perfilImg from '../assets/images/profile-picture-elier2.png';
 import '../styles/components/Contacto.css';
 
-const CONTACT_ENDPOINT = 'https://81ocg9.buildship.run/contact_me';
-const GOOGLE_CONTACT_ENDPOINT = '/api/contact';
 const EMAIL = 'hola@elelier.com';
 const WHATSAPP_URL = 'https://wa.me/528117801157';
 const LINKEDIN_URL = 'https://linkedin.com/in/elier/';
@@ -108,69 +107,19 @@ const texts = {
   }
 };
 
-function newContactSubmissionId() {
-  if (typeof window.crypto.randomUUID === 'function') {
-    return window.crypto.randomUUID();
-  }
-  const bytes = new Uint8Array(16);
-  window.crypto.getRandomValues(bytes);
-  bytes[6] = (bytes[6] & 0x0f) | 0x40;
-  bytes[8] = (bytes[8] & 0x3f) | 0x80;
-  const hex = Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('');
-  return [hex.slice(0, 8), hex.slice(8, 12), hex.slice(12, 16), hex.slice(16, 20), hex.slice(20)].join('-');
-}
-
 function Contacto({ style }) {
   const { language } = useLanguage();
   const t = texts[language] || texts.en;
   const location = useLocation();
   const prefersReducedMotion = usePrefersReducedMotion();
   const AnimatedSection = prefersReducedMotion ? 'section' : motion.section;
-  // The default remains BuildShip in every build without an explicit Preview flag.
-  const useGoogleContact = process.env.REACT_APP_CONTACT_PROVIDER === 'google';
-  const turnstileSiteKey = process.env.REACT_APP_TURNSTILE_SITE_KEY;
+  const { submitContact, useGoogleContact, turnstileSiteKey, turnstileToken, turnstileContainerRef } = useContactSubmit(language);
 
   const [name, setName] = useState('');
   const [mail, setMail] = useState('');
   const [message, setMessage] = useState('');
   const [feedback, setFeedback] = useState({ type: '', message: '' });
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [turnstileToken, setTurnstileToken] = useState('');
-  const turnstileContainerRef = useRef(null);
-  const turnstileWidgetRef = useRef(null);
-  const pendingContactRef = useRef(null);
-
-  useEffect(() => {
-    if (!useGoogleContact || !turnstileSiteKey) return undefined;
-    let disposed = false;
-    const renderTurnstile = () => {
-      if (disposed || !window.turnstile || !turnstileContainerRef.current || turnstileWidgetRef.current !== null) return;
-      turnstileWidgetRef.current = window.turnstile.render(turnstileContainerRef.current, {
-        sitekey: turnstileSiteKey,
-        callback: (token) => setTurnstileToken(token),
-        'expired-callback': () => setTurnstileToken(''),
-        'error-callback': () => setTurnstileToken('')
-      });
-    };
-    let script = document.querySelector('script[data-elelier-turnstile]');
-    if (!script) {
-      script = document.createElement('script');
-      script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
-      script.async = true;
-      script.dataset.elelierTurnstile = 'true';
-      document.head.appendChild(script);
-    }
-    script.addEventListener('load', renderTurnstile);
-    renderTurnstile();
-    return () => {
-      disposed = true;
-      script.removeEventListener('load', renderTurnstile);
-      if (window.turnstile && turnstileWidgetRef.current !== null) {
-        window.turnstile.remove(turnstileWidgetRef.current);
-        turnstileWidgetRef.current = null;
-      }
-    };
-  }, [useGoogleContact, turnstileSiteKey]);
 
   useEffect(() => {
     const params = new URLSearchParams(location.search);
@@ -194,59 +143,22 @@ function Contacto({ style }) {
     setIsSubmitting(true);
 
     try {
-      const body = { name, mail, message };
-      if (useGoogleContact) {
-        const fingerprint = JSON.stringify({ name, mail, message });
-        const submissionId = pendingContactRef.current?.fingerprint === fingerprint
-          ? pendingContactRef.current.submissionId
-          : newContactSubmissionId();
-        pendingContactRef.current = { fingerprint, submissionId };
-        Object.assign(body, {
-          submissionId,
-          website: event.currentTarget.elements.namedItem('website')?.value || '',
-          turnstileToken,
-          language
-        });
-      }
-      const response = await fetch(useGoogleContact ? GOOGLE_CONTACT_ENDPOINT : CONTACT_ENDPOINT, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(body)
+      const status = await submitContact({
+        name,
+        mail,
+        message,
+        website: event.currentTarget.elements.namedItem('website')?.value || ''
       });
-
-      if (!response.ok) {
-        throw new Error('Contact request failed');
-      }
-
-      if (useGoogleContact) {
-        const receipt = await response.json();
-        const expectedNotification = response.status === 201 ? 'sent' : 'partial';
-        if ((response.status !== 201 && response.status !== 202) || receipt.ok !== true ||
-          receipt.submissionId !== body.submissionId || receipt.notificationStatus !== expectedNotification) {
-          throw new Error('Invalid contact receipt');
-        }
-        pendingContactRef.current = null;
-        setFeedback({
-          type: response.status === 202 ? 'warning' : 'success',
-          message: response.status === 202 ? t.partialMessage : t.successMessage
-        });
-      } else {
-        setFeedback({ type: 'success', message: t.successMessage });
-      }
+      setFeedback({
+        type: status === 'partial' ? 'warning' : 'success',
+        message: status === 'partial' ? t.partialMessage : t.successMessage
+      });
       setName('');
       setMail('');
       setMessage('');
     } catch (error) {
-      setFeedback({ type: 'error', message: t.errorMessage });
+      setFeedback({ type: 'error', message: error instanceof ContactSecurityError ? t.securityError : t.errorMessage });
     } finally {
-      if (useGoogleContact) {
-        setTurnstileToken('');
-        if (window.turnstile && turnstileWidgetRef.current !== null) {
-          window.turnstile.reset(turnstileWidgetRef.current);
-        }
-      }
       setIsSubmitting(false);
     }
   };

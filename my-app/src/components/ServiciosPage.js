@@ -5,7 +5,6 @@ import SEO from './SEO';
 import { blogPath } from '../data/blogPosts';
 import { OG_LOCALES } from '../i18n/locales';
 import {
-  CONTACT_EMAIL,
   SERVICE_IDS,
   formatPrice,
   getExample,
@@ -15,6 +14,7 @@ import {
   whatsappLink,
 } from '../data/servicesCatalog';
 import { trackEvent } from './utils/trackEvent';
+import { CONTACT_MESSAGE_MAX, ContactSecurityError, useContactSubmit } from './utils/useContactSubmit';
 import portrait from '../assets/images/profile-picture-elier2.png';
 import '../styles/components/Blog.css';
 import '../styles/components/ServiciosPage.css';
@@ -78,36 +78,84 @@ function ServiceRow({ id, index, language, t }) {
 function IdeaForm({ language, t }) {
   const f = t.form;
   // when y budget guardan el índice de la opción para que sigan siendo válidos al cambiar de idioma.
-  const [values, setValues] = useState({ business: '', goal: '', today: '', when: 0, budget: 0 });
-  const [error, setError] = useState('');
+  const [values, setValues] = useState({ name: '', mail: '', business: '', goal: '', today: '', when: 0, budget: 0 });
+  const [feedback, setFeedback] = useState({ type: '', message: '' });
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const { submitContact, useGoogleContact, turnstileSiteKey, turnstileToken, turnstileContainerRef } = useContactSubmit(language);
 
   const update = (field) => (event) => setValues((current) => ({ ...current, [field]: event.target.value }));
 
-  const buildMessage = () => [
-    f.messageIntro,
-    values.business && `• ${f.business} ${values.business}`,
-    `• ${f.goal} ${values.goal}`,
-    values.today && `• ${f.today} ${values.today}`,
-    `• ${f.when} ${f.whenOptions[values.when]}`,
-    `• ${f.budget}: ${f.budgetOptions[values.budget]}`,
-  ].filter(Boolean).join('\n');
+  // El canal de correo acepta hasta 500 caracteres: si no cabe, se recorta la descripción de la idea.
+  const buildMessage = (intro) => {
+    const lines = (goal) => [
+      intro,
+      values.business.trim() && `• ${f.business} ${values.business.trim()}`,
+      `• ${f.goal} ${goal}`,
+      values.today.trim() && `• ${f.today} ${values.today.trim()}`,
+      `• ${f.when} ${f.whenOptions[values.when]}`,
+      `• ${f.budget}: ${f.budgetOptions[values.budget]}`,
+    ].filter(Boolean).join('\n');
+    const goal = values.goal.trim();
+    const room = CONTACT_MESSAGE_MAX - lines('').length;
+    return lines(goal.length > room ? `${goal.slice(0, Math.max(room - 1, 0))}…` : goal);
+  };
 
-  const handleSubmit = (event) => {
+  const trackDetails = () => ({ language, budget: f.budgetOptions[values.budget], when: f.whenOptions[values.when] });
+
+  const handleSubmit = async (event) => {
     event.preventDefault();
-    if (!values.goal.trim()) {
-      setError(f.required);
+    if (isSubmitting) return;
+    const mail = values.mail.trim();
+    if (!values.name.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail) || !values.goal.trim()) {
+      setFeedback({ type: 'error', message: f.required });
       return;
     }
-    setError('');
-    trackEvent('idea_form_submit', { language, budget: f.budgetOptions[values.budget], when: f.whenOptions[values.when] });
-    window.open(whatsappLink(buildMessage()), '_blank', 'noopener,noreferrer');
+    if (useGoogleContact && (!turnstileSiteKey || !turnstileToken)) {
+      setFeedback({ type: 'error', message: f.security });
+      return;
+    }
+    setFeedback({ type: '', message: '' });
+    setIsSubmitting(true);
+    try {
+      const status = await submitContact({
+        name: values.name.trim(),
+        mail,
+        message: buildMessage(''),
+        website: event.currentTarget.elements.namedItem('website')?.value || ''
+      });
+      trackEvent('idea_form_submit', { ...trackDetails(), channel: 'email' });
+      setFeedback({ type: status === 'partial' ? 'warning' : 'success', message: status === 'partial' ? f.partial : f.success });
+      setValues({ name: '', mail: '', business: '', goal: '', today: '', when: 0, budget: 0 });
+    } catch (error) {
+      setFeedback({ type: 'error', message: error instanceof ContactSecurityError ? f.security : f.error });
+    } finally {
+      setIsSubmitting(false);
+    }
   };
+
+  const openWhatsApp = () => {
+    trackEvent('idea_form_submit', { ...trackDetails(), channel: 'whatsapp' });
+    const message = values.goal.trim() ? buildMessage(f.messageIntro) : f.messageIntro;
+    window.open(whatsappLink(message), '_blank', 'noopener,noreferrer');
+  };
+
+  const invalid = feedback.type === 'error' && feedback.message === f.required;
 
   return (
     <form className="svc-form" onSubmit={handleSubmit} noValidate>
+      <div className="svc-form__row">
+        <label>
+          <span>{f.name} *</span>
+          <input type="text" name="name" autoComplete="name" value={values.name} onChange={update('name')} maxLength={120} required aria-invalid={invalid && !values.name.trim()} />
+        </label>
+        <label>
+          <span>{f.mail} *</span>
+          <input type="email" name="email" autoComplete="email" value={values.mail} onChange={update('mail')} maxLength={160} required aria-invalid={invalid && !values.mail.trim()} />
+        </label>
+      </div>
       <label>
         <span>{f.business}</span>
-        <input type="text" value={values.business} onChange={update('business')} placeholder={f.businessPlaceholder} maxLength={160} />
+        <input type="text" value={values.business} onChange={update('business')} placeholder={f.businessPlaceholder} maxLength={80} />
       </label>
       <label>
         <span>{f.goal} *</span>
@@ -116,15 +164,15 @@ function IdeaForm({ language, t }) {
           onChange={update('goal')}
           placeholder={f.goalPlaceholder}
           rows={3}
-          maxLength={600}
-          aria-invalid={Boolean(error)}
-          aria-describedby={error ? 'svc-form-error' : undefined}
+          maxLength={300}
+          aria-invalid={invalid && !values.goal.trim()}
+          aria-describedby={feedback.message ? 'svc-form-feedback' : undefined}
           required
         />
       </label>
       <label>
         <span>{f.today}</span>
-        <input type="text" value={values.today} onChange={update('today')} placeholder={f.todayPlaceholder} maxLength={160} />
+        <input type="text" value={values.today} onChange={update('today')} placeholder={f.todayPlaceholder} maxLength={80} />
       </label>
       <div className="svc-form__row">
         <label>
@@ -140,12 +188,24 @@ function IdeaForm({ language, t }) {
           </select>
         </label>
       </div>
-      {error && <p className="svc-form__error" id="svc-form-error" role="alert">{error}</p>}
+      {useGoogleContact && (
+        <>
+          <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="svc-form__honeypot" />
+          <div className="svc-form__turnstile" ref={turnstileContainerRef} aria-label={f.securityLabel} />
+        </>
+      )}
+      {feedback.message && (
+        <p className={`svc-form__feedback svc-form__feedback--${feedback.type}`} id="svc-form-feedback" role={feedback.type === 'error' ? 'alert' : 'status'}>
+          {feedback.message}
+        </p>
+      )}
       <div className="svc-form__actions">
-        <button type="submit" className="blog-button blog-button--primary">
-          <i className="fab fa-whatsapp" aria-hidden="true"></i> {f.submit}
+        <button type="submit" className="blog-button blog-button--primary" disabled={isSubmitting || (useGoogleContact && !turnstileToken)}>
+          {isSubmitting ? f.submitting : f.submit}
         </button>
-        <a href={`mailto:${CONTACT_EMAIL}`} className="svc-form__email">{f.email}</a>
+        <button type="button" className="svc-form__whatsapp" onClick={openWhatsApp}>
+          <i className="fab fa-whatsapp" aria-hidden="true"></i> {f.whatsapp}
+        </button>
       </div>
     </form>
   );

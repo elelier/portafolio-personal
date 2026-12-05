@@ -52,16 +52,49 @@ describe('ServiciosPage', () => {
     cleanup();
   });
 
-  it('pide al menos el objetivo antes de abrir WhatsApp', () => {
-    const open = jest.spyOn(window, 'open').mockImplementation(() => null);
+  it('pide nombre, correo y objetivo antes de enviar', () => {
+    const fetchMock = jest.fn();
+    global.fetch = fetchMock;
     const { container, cleanup } = render(<ServiciosPage />, '/servicios/');
     const form = container.querySelector('.svc-form');
     act(() => {
       form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
     });
-    expect(open).not.toHaveBeenCalled();
-    expect(container.querySelector('[role="alert"]').textContent).toContain('qué quieres lograr');
-    open.mockRestore();
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(container.querySelector('[role="alert"]').textContent).toContain('tu correo');
+    delete global.fetch;
+    cleanup();
+  });
+});
+
+const setInput = (element, value) => {
+  const proto = element.tagName === 'TEXTAREA' ? window.HTMLTextAreaElement.prototype : window.HTMLInputElement.prototype;
+  Object.getOwnPropertyDescriptor(proto, 'value').set.call(element, value);
+  element.dispatchEvent(new Event('input', { bubbles: true }));
+};
+
+describe('IdeaForm por correo', () => {
+  it('envía la idea por el mismo canal de correo que Contacto', async () => {
+    const fetchMock = jest.fn().mockResolvedValue({ ok: true, status: 200, json: async () => ({}) });
+    global.fetch = fetchMock;
+    const { container, cleanup } = render(<ServiciosPage />, '/servicios/');
+    act(() => {
+      setInput(container.querySelector('input[name="name"]'), 'Ana');
+      setInput(container.querySelector('input[name="email"]'), 'ana@example.com');
+      setInput(container.querySelector('textarea'), 'x'.repeat(300));
+      setInput(container.querySelectorAll('.svc-form input[type="text"]')[1], 'y'.repeat(80));
+    });
+    await act(async () => {
+      container.querySelector('.svc-form').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    const body = JSON.parse(fetchMock.mock.calls[0][1].body);
+    expect(body.name).toBe('Ana');
+    expect(body.mail).toBe('ana@example.com');
+    expect(body.message).toContain('Presupuesto aproximado');
+    expect(body.message.length).toBeLessThanOrEqual(500);
+    expect(container.querySelector('[role="status"]').textContent).toContain('ya me llegó tu idea');
+    delete global.fetch;
     cleanup();
   });
 });
@@ -87,11 +120,8 @@ describe('IdeaForm al cambiar de idioma', () => {
   it('arma el mensaje con las opciones del idioma actual', () => {
     const open = jest.spyOn(window, 'open').mockImplementation(() => null);
     const { container, cleanup } = render(<ServiciosPage />, '/pt-br/servicios/');
-    const textarea = container.querySelector('textarea');
-    const setter = Object.getOwnPropertyDescriptor(window.HTMLTextAreaElement.prototype, 'value').set;
     act(() => {
-      setter.call(textarea, 'Receber pedidos');
-      textarea.dispatchEvent(new Event('input', { bubbles: true }));
+      setInput(container.querySelector('textarea'), 'Receber pedidos');
     });
     const budget = container.querySelectorAll('select')[1];
     const selectSetter = Object.getOwnPropertyDescriptor(window.HTMLSelectElement.prototype, 'value').set;
@@ -100,7 +130,7 @@ describe('IdeaForm al cambiar de idioma', () => {
       budget.dispatchEvent(new Event('change', { bubbles: true }));
     });
     act(() => {
-      container.querySelector('.svc-form').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+      container.querySelector('.svc-form__whatsapp').click();
     });
     expect(decodeURIComponent(open.mock.calls[0][0])).toContain('R$ 4.000 a R$ 10.000');
     open.mockRestore();
