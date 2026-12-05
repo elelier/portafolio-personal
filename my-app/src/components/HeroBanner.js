@@ -1,5 +1,7 @@
 import React, { useState, useEffect, useCallback, useMemo, useContext } from 'react';
+import { Link } from 'react-router-dom';
 import { useLanguage } from '../contexts/LanguageContext';
+import { servicesPath } from '../data/servicesCatalog';
 import { ThemeContext } from '../contexts/ThemeContext';
 import { usePrefersReducedMotion, scrollIntoViewWithMotionPreference } from './utils/generalUtils';
 import heroPortrait from '../assets/images/profile-picture-elier2.png';
@@ -18,7 +20,8 @@ const DynamicHeroBanner = ({ style }) => {
       {
         title: 'Transformo procesos complicados en soluciones que realmente funcionan.',
         subtitle: 'Ex-COO de GoFarma y Digital Product Owner en CHUBB.',
-        description: 'Estrategia, prototipo y métricas reales para validar, automatizar o destrabar un reto operativo con claridad y ejecución visible.',
+        description: 'Hago webs, apps, automatizaciones y chatbots con IA para negocios y equipos: de la idea a algo que funciona, con precio claro desde el inicio.',
+        servicesCta: 'Servicios y precios',
         icon: '🧪',
         cta: 'Conversemos',
         secondaryCta: 'Ver trayectoria'
@@ -28,7 +31,8 @@ const DynamicHeroBanner = ({ style }) => {
       {
         title: 'I turn complex business processes into digital solutions that actually work',
         subtitle: 'Ex-COO at GoFarma and Digital Product Owner at CHUBB.',
-        description: 'I combine operations, product thinking and practical technology to help teams move faster, make better decisions and solve real business problems.',
+        description: 'I build websites, apps, automation and AI chatbots for businesses and teams: from idea to something that works, with a clear price from day one.',
+        servicesCta: 'Services and pricing',
         icon: '🧪',
         cta: 'Let’s connect',
         secondaryCta: 'View experience'
@@ -38,7 +42,8 @@ const DynamicHeroBanner = ({ style }) => {
       {
         title: 'Transformo processos complexos em soluções que realmente funcionam.',
         subtitle: 'Ex-COO da GoFarma e Digital Product Owner na CHUBB.',
-        description: 'Uno operações, pensamento de produto e tecnologia prática para resolver desafios reais, com clareza e resultados verificáveis.',
+        description: 'Faço sites, apps, automações e chatbots com IA para negócios e equipes: da ideia a algo que funciona, com preço claro desde o início.',
+        servicesCta: 'Serviços e preços',
         icon: '🧪',
         cta: 'Vamos conversar',
         secondaryCta: 'Ver minha trajetória'
@@ -152,6 +157,9 @@ const DynamicHeroBanner = ({ style }) => {
             <button className="hero-button-secondary" onClick={() => scrollToSection('portafolio')}>
               {currentContent?.secondaryCta}
             </button>
+            <Link className="hero-services-link" to={servicesPath(language)}>
+              {currentContent?.servicesCta} <span aria-hidden="true">→</span>
+            </Link>
           </div>
         </div>
       </div>

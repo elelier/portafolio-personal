@@ -1,0 +1,138 @@
+import React, { act } from 'react';
+import { createRoot } from 'react-dom/client';
+import { MemoryRouter } from 'react-router-dom';
+import { HelmetProvider } from 'react-helmet-async';
+import ServiciosPage from './ServiciosPage';
+import RecomiendaPage from './RecomiendaPage';
+import { LanguageProvider } from '../contexts/LanguageContext';
+import { formatPrice, whatsappLink } from '../data/servicesCatalog';
+
+jest.mock('react-helmet-async');
+
+globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+
+const render = (element, path) => {
+  const container = document.createElement('div');
+  document.body.appendChild(container);
+  const root = createRoot(container);
+  act(() => {
+    root.render(
+      <HelmetProvider>
+        <MemoryRouter initialEntries={[path]}>
+          <LanguageProvider>{element}</LanguageProvider>
+        </MemoryRouter>
+      </HelmetProvider>
+    );
+  });
+  return {
+    container,
+    cleanup: () => {
+      act(() => root.unmount());
+      container.remove();
+    },
+  };
+};
+
+describe('ServiciosPage', () => {
+  it('muestra los cinco servicios con precio desde en MXN', () => {
+    const { container, cleanup } = render(<ServiciosPage />, '/servicios/');
+    const cards = container.querySelectorAll('.svc-row');
+    expect(cards).toHaveLength(5);
+    expect(container.textContent).toContain(formatPrice('web', 'es'));
+    expect(container.textContent).toContain('$18,000 MXN');
+    expect(container.textContent).toContain('$40,000 MXN');
+    expect(container.querySelector('#cuentame form, #cuentame .svc-form')).not.toBeNull();
+    cleanup();
+  });
+
+  it('usa reales en portugués', () => {
+    const { container, cleanup } = render(<ServiciosPage />, '/pt-br/servicios/');
+    expect(container.textContent).toContain('R$ 4.500');
+    expect(container.textContent).toContain('Conte sua ideia');
+    cleanup();
+  });
+
+  it('pide nombre, correo y objetivo antes de enviar', () => {
+    const fetchMock = jest.fn();
+    global.fetch = fetchMock;
+    const { container, cleanup } = render(<ServiciosPage />, '/servicios/');
+    const form = container.querySelector('.svc-form');
+    act(() => {
+      form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    });
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(container.querySelector('[role="alert"]').textContent).toContain('tu correo');
+    delete global.fetch;
+    cleanup();
+  });
+});
+
+const setInput = (element, value) => {
+  const proto = element.tagName === 'TEXTAREA' ? window.HTMLTextAreaElement.prototype : window.HTMLInputElement.prototype;
+  Object.getOwnPropertyDescriptor(proto, 'value').set.call(element, value);
+  element.dispatchEvent(new Event('input', { bubbles: true }));
+};
+
+describe('IdeaForm por correo', () => {
+  it('envía la idea por el mismo canal de correo que Contacto', async () => {
+    const fetchMock = jest.fn().mockResolvedValue({ ok: true, status: 200, json: async () => ({}) });
+    global.fetch = fetchMock;
+    const { container, cleanup } = render(<ServiciosPage />, '/servicios/');
+    act(() => {
+      setInput(container.querySelector('input[name="name"]'), 'Ana');
+      setInput(container.querySelector('input[name="email"]'), 'ana@example.com');
+      setInput(container.querySelector('textarea'), 'x'.repeat(400));
+    });
+    await act(async () => {
+      container.querySelector('.svc-form').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    const body = JSON.parse(fetchMock.mock.calls[0][1].body);
+    expect(body.name).toBe('Ana');
+    expect(body.mail).toBe('ana@example.com');
+    expect(body.message).toContain('Presupuesto aproximado: No sé todavía');
+    expect(body.message.length).toBeLessThanOrEqual(500);
+    expect(container.querySelector('[role="status"]').textContent).toContain('ya me llegó tu idea');
+    delete global.fetch;
+    cleanup();
+  });
+});
+
+describe('RecomiendaPage', () => {
+  it('ofrece compartir por WhatsApp con el link de la página', () => {
+    const { container, cleanup } = render(<RecomiendaPage />, '/recomienda/');
+    const share = container.querySelector('a[href^="https://wa.me/?text="]');
+    expect(share).not.toBeNull();
+    expect(decodeURIComponent(share.getAttribute('href'))).toContain('https://elelier.com/recomienda/?ref=share');
+    expect(container.querySelectorAll('.refer-card')).toHaveLength(4);
+    cleanup();
+  });
+});
+
+describe('whatsappLink', () => {
+  it('codifica el texto', () => {
+    expect(whatsappLink('Hola Elier')).toBe('https://wa.me/528117801157?text=Hola%20Elier');
+  });
+});
+
+describe('IdeaForm al cambiar de idioma', () => {
+  it('arma el mensaje con las opciones del idioma actual', () => {
+    const open = jest.spyOn(window, 'open').mockImplementation(() => null);
+    const { container, cleanup } = render(<ServiciosPage />, '/pt-br/servicios/');
+    act(() => {
+      setInput(container.querySelector('textarea'), 'Receber pedidos');
+    });
+    const budget = container.querySelectorAll('select')[0];
+    const selectSetter = Object.getOwnPropertyDescriptor(window.HTMLSelectElement.prototype, 'value').set;
+    act(() => {
+      selectSetter.call(budget, '2');
+      budget.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    act(() => {
+      container.querySelector('.svc-form__whatsapp').click();
+    });
+    expect(decodeURIComponent(open.mock.calls[0][0])).toContain('R$ 4.000 a R$ 10.000');
+    open.mockRestore();
+    cleanup();
+  });
+});

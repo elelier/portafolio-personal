@@ -114,9 +114,9 @@ const routeCases = {
     ),
   },
   '/servicios': {
-    title: 'Cómo trabajo | Elier Loya',
-    robots: 'noindex,follow',
-    canonical: 'https://elelier.com/',
+    title: 'Servicios y precios: webs, apps, automatizaciones y chatbots | Elier Loya',
+    robots: 'index,follow',
+    canonical: 'https://elelier.com/servicios/',
     visibleText: 'Cómo trabajo',
     element: (
       <>

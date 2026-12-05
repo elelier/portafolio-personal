@@ -1,4 +1,5 @@
 import { blogPath } from '../data/blogPosts';
+import { referPath, servicesPath } from '../data/servicesCatalog';
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { useLanguage } from '../contexts/LanguageContext';
@@ -25,9 +26,12 @@ function Footer() {
       <div className="footer-content">
         <div className="footer-links">
           <Link to={homePath} onClick={() => handleScrollToElement('hero-banner')}>{footerLinks.inicio}</Link>
-          {footerLinks.primary.map((item) => (
+          {footerLinks.primary.map((item) => (item.page === 'servicios' ? (
+            <Link key={item.key} to={servicesPath(language)}>{item.label}</Link>
+          ) : (
             <Link key={item.key} to={`${homePath}#${item.target}`} onClick={() => handleScrollToElement(item.target)}>{item.label}</Link>
-          ))}
+          )))}
+          <Link to={referPath(language)}>{footerLinks.refer}</Link>
           {footerLinks.secondary.map((item) => (item.page === 'blog' ? (
             <Link key={item.key} to={blogPath(language)}>{item.label}</Link>
           ) : (

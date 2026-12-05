@@ -284,3 +284,22 @@ html { scroll-behavior: smooth; }
   .hero-portrait-card { width: min(156px, 46vw); }
   .hero-portrait { max-height: 156px; }
 }
+
+/* Enlace a la página de servicios y precios: discreto, debajo de los botones. */
+.hero-services-link {
+  flex-basis: 100%;
+  color: var(--color-text);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-color: var(--color-accent, #00cc99);
+}
+
+.hero-services-link:hover,
+.hero-services-link:focus-visible {
+  color: var(--color-accent, #00cc99);
+}
+
+@media (max-width: 1024px) {
+  .hero-services-link { text-align: center; }
+}

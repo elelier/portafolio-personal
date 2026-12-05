@@ -19,12 +19,12 @@ export const LanguageProvider = ({ children }) => {
   }, [language]);
 
   const setLanguage = (nextLanguage) => {
-    // In the blog, switching language keeps the reader on the same list or article.
-    const blogMatch = location.pathname.match(/^(?:\/en|\/pt-br)?(\/blog(?:\/.*)?)$/i);
+    // In the blog and the services pages, switching language keeps the reader on the same page.
+    const blogMatch = location.pathname.match(/^(?:\/en|\/pt-br)?(\/(?:blog|servicios|recomienda)(?:\/.*)?)$/i);
     if (blogMatch) {
       const prefix = nextLanguage === 'es' ? '' : `/${nextLanguage}`;
       const rest = blogMatch[1].endsWith('/') ? blogMatch[1] : `${blogMatch[1]}/`;
-      navigate(`${prefix}${rest}`);
+      navigate(`${prefix}${rest}${location.hash || ''}`);
       return;
     }
     const target = homePathFor(nextLanguage);

@@ -3,7 +3,7 @@ export const navigationConfig = {
     primary: [
       { key: 'soluciones', label: 'Soluciones', target: 'soluciones' },
       { key: 'casosReales', label: 'Casos reales', target: 'casos-reales' },
-      { key: 'comoTrabajo', label: 'Cómo trabajo', target: 'como-trabajo' }
+      { key: 'precios', label: 'Precios', page: 'servicios' }
     ],
     secondaryLabel: 'Más sobre mí',
     secondary: [
@@ -16,6 +16,8 @@ export const navigationConfig = {
     menuOpen: 'Abrir menú',
     menuClose: 'Cerrar menú',
     footerContact: 'Contacto',
+    refer: 'Recomiéndame',
+    howIWork: 'Cómo trabajo',
     inicio: 'Inicio',
     privacy: 'Privacidad',
     terms: 'Términos',
@@ -25,7 +27,7 @@ export const navigationConfig = {
     primary: [
       { key: 'soluciones', label: 'Solutions', target: 'soluciones' },
       { key: 'casosReales', label: 'Case studies', target: 'casos-reales' },
-      { key: 'comoTrabajo', label: 'How I work', target: 'como-trabajo' }
+      { key: 'precios', label: 'Pricing', page: 'servicios' }
     ],
     secondaryLabel: 'More about me',
     secondary: [
@@ -38,6 +40,8 @@ export const navigationConfig = {
     menuOpen: 'Open menu',
     menuClose: 'Close menu',
     footerContact: 'Contact',
+    refer: 'Refer me',
+    howIWork: 'How I work',
     inicio: 'Home',
     privacy: 'Privacy Policy',
     terms: 'Terms of Service',
@@ -47,7 +51,7 @@ export const navigationConfig = {
     primary: [
       { key: 'soluciones', label: 'Soluções', target: 'soluciones' },
       { key: 'casosReales', label: 'Casos reais', target: 'casos-reales' },
-      { key: 'comoTrabajo', label: 'Como trabalho', target: 'como-trabajo' }
+      { key: 'precios', label: 'Preços', page: 'servicios' }
     ],
     secondaryLabel: 'Mais sobre mim',
     secondary: [
@@ -60,6 +64,8 @@ export const navigationConfig = {
     menuOpen: 'Abrir menu',
     menuClose: 'Fechar menu',
     footerContact: 'Contato',
+    refer: 'Me indique',
+    howIWork: 'Como trabalho',
     inicio: 'Início',
     privacy: 'Privacidade',
     terms: 'Termos de uso',

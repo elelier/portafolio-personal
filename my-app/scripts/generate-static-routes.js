@@ -9,7 +9,6 @@ const indexPath = path.join(buildDir, 'index.html');
 const staticRoutes = [
   'portafolio',
   'sobre-mi',
-  'servicios',
   'contacto',
   'blog',
   'aionlabs',
@@ -195,6 +194,40 @@ for (const { prefix, lang, robots } of blogLocales) {
       imageAlt: copy.title,
       type: 'article',
       robots: translated ? 'index,follow' : 'noindex,follow',
+      lang,
+      alternates,
+    }));
+  }
+}
+
+// Servicios y Recomiéndame: meta etiquetas propias por idioma para buscadores y para
+// la vista previa al compartir por WhatsApp.
+const { SERVICES_SEO, REFER_SEO } = require('../src/data/servicesSeo');
+const serviceLocales = [
+  { key: 'es', prefix: '', lang: null },
+  { key: 'en', prefix: 'en', lang: 'en' },
+  { key: 'pt-br', prefix: 'pt-br', lang: 'pt-BR' },
+];
+const servicesAlternates = [
+  ['es', 'https://elelier.com/servicios/'],
+  ['en', 'https://elelier.com/en/servicios/'],
+  ['pt-BR', 'https://elelier.com/pt-br/servicios/'],
+  ['x-default', 'https://elelier.com/servicios/'],
+];
+for (const { key, prefix, lang } of serviceLocales) {
+  for (const [route, seo, robots, alternates] of [
+    ['servicios', SERVICES_SEO[key], 'index,follow', servicesAlternates],
+    ['recomienda', REFER_SEO[key], 'noindex,follow', []],
+  ]) {
+    const url = `https://elelier.com/${prefix ? `${prefix}/` : ''}${route}/`;
+    const routeDir = path.join(buildDir, prefix, route);
+    fs.mkdirSync(routeDir, { recursive: true });
+    fs.writeFileSync(path.join(routeDir, 'index.html'), buildBlogHtml(indexHtml, {
+      title: seo.title,
+      description: seo.description,
+      canonical: url,
+      type: 'website',
+      robots,
       lang,
       alternates,
     }));

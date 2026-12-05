@@ -1,10 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { useLanguage } from '../contexts/LanguageContext';
 import { scrollToSectionElement } from './utils/generalUtils';
 import { activeSectionMap, getNavigationContent, observedSectionIds } from '../config/navigation';
 import { homePathFor } from '../i18n/locales';
 import { blogPath } from '../data/blogPosts';
+import { servicesPath } from '../data/servicesCatalog';
 import '../styles/components/Navegacion.css';
 
 const sectionOrder = new Map(observedSectionIds.map((id, index) => [id, index]));
@@ -35,6 +36,8 @@ function Navegacion() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [aboutOpen, setAboutOpen] = useState(false);
   const [activeSection, setActiveSection] = useState(null);
+  const { pathname } = useLocation();
+  const isServicesPage = /^(?:\/en|\/pt-br)?\/servicios\/?$/i.test(pathname);
   const [isMobile, setIsMobile] = useState(() => window.innerWidth <= 830);
   const { language } = useLanguage();
   const aboutButtonRef = useRef(null);
@@ -136,7 +139,7 @@ function Navegacion() {
     return () => document.removeEventListener('click', handleClickOutside);
   }, [menuOpen, aboutOpen]);
 
-  const isActive = (key) => activeSection === key;
+  const isActive = (key) => (key === 'precios' ? isServicesPage : activeSection === key);
   const isAboutActive = isActive('sobreMi') || isActive('carrera');
 
   return (
@@ -163,10 +166,16 @@ function Navegacion() {
           {content.primary.map((item) => (
             <li key={item.key}>
               <Link
-                to={`${homePath}#${item.target}`}
+                to={item.page === 'servicios' ? servicesPath(language) : `${homePath}#${item.target}`}
                 className={isActive(item.key) ? 'is-active' : ''}
                 aria-current={isActive(item.key) ? 'location' : undefined}
-                onClick={() => handleScrollToElement(item.target)}
+                onClick={() => {
+                  if (item.page) {
+                    setMenuOpen(false);
+                  } else {
+                    handleScrollToElement(item.target);
+                  }
+                }}
               >
                 {item.label}
               </Link>

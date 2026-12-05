@@ -23,7 +23,8 @@ function SEO({
   robots = 'index,follow',
   keywords,
   imageAlt = image === DEFAULT_OG_IMAGE ? DEFAULT_OG_IMAGE_ALT : undefined,
-  locale = 'es_MX'
+  locale = 'es_MX',
+  alternates
 }) {
   const location = useLocation();
   const currentPath = pathname || location.pathname || '/';
@@ -44,6 +45,9 @@ function SEO({
         <link key={lang} rel="alternate" hrefLang={lang === 'pt-br' ? 'pt-BR' : lang} href={buildUrl(route)} />
       )) : null}
       {Object.values(HOME_PATHS).includes(canonicalPath || currentPath) ? <link rel="alternate" hrefLang="x-default" href={buildUrl('/')} /> : null}
+      {Array.isArray(alternates) ? alternates.map(([hrefLang, route]) => (
+        <link key={hrefLang} rel="alternate" hrefLang={hrefLang} href={buildUrl(route)} />
+      )) : null}
 
       <meta property="og:locale" content={locale} />
       <meta property="og:type" content={type} />

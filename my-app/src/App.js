@@ -39,6 +39,8 @@ import './styles/components/SectionFit.css';
 
 const Blog = lazy(() => import('./components/Blog'));
 const BlogPost = lazy(() => import('./components/BlogPost'));
+const ServiciosPage = lazy(() => import('./components/ServiciosPage'));
+const RecomiendaPage = lazy(() => import('./components/RecomiendaPage'));
 
 const SCROLL_TO_TOP_LABELS = Object.freeze({
   es: 'Volver arriba',
@@ -229,14 +231,12 @@ function App({ initialLanguage }) {
                       description: getRouteSeoPolicy('/sobre-mi')?.description,
                     })}
                   />
-                  <Route
-                    path="/servicios"
-                    element={renderPublicAliasRoute(<Servicios />, {
-                      route: '/servicios',
-                      title: getRouteSeoPolicy('/servicios')?.title,
-                      description: getRouteSeoPolicy('/servicios')?.description,
-                    })}
-                  />
+                  {['', '/en', '/pt-br'].map((prefix) => (
+                    <React.Fragment key={`servicios-${prefix}`}>
+                      <Route path={`${prefix}/servicios`} element={<ServiciosPage />} />
+                      <Route path={`${prefix}/recomienda`} element={<RecomiendaPage />} />
+                    </React.Fragment>
+                  ))}
                   <Route
                     path="/blog"
                     element={renderPublicAliasRoute(<Blog />, {
