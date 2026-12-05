@@ -81,8 +81,7 @@ describe('IdeaForm por correo', () => {
     act(() => {
       setInput(container.querySelector('input[name="name"]'), 'Ana');
       setInput(container.querySelector('input[name="email"]'), 'ana@example.com');
-      setInput(container.querySelector('textarea'), 'x'.repeat(300));
-      setInput(container.querySelectorAll('.svc-form input[type="text"]')[1], 'y'.repeat(80));
+      setInput(container.querySelector('textarea'), 'x'.repeat(400));
     });
     await act(async () => {
       container.querySelector('.svc-form').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
@@ -91,7 +90,7 @@ describe('IdeaForm por correo', () => {
     const body = JSON.parse(fetchMock.mock.calls[0][1].body);
     expect(body.name).toBe('Ana');
     expect(body.mail).toBe('ana@example.com');
-    expect(body.message).toContain('Presupuesto aproximado');
+    expect(body.message).toContain('Presupuesto aproximado: No sé todavía');
     expect(body.message.length).toBeLessThanOrEqual(500);
     expect(container.querySelector('[role="status"]').textContent).toContain('ya me llegó tu idea');
     delete global.fetch;
@@ -123,7 +122,7 @@ describe('IdeaForm al cambiar de idioma', () => {
     act(() => {
       setInput(container.querySelector('textarea'), 'Receber pedidos');
     });
-    const budget = container.querySelectorAll('select')[1];
+    const budget = container.querySelectorAll('select')[0];
     const selectSetter = Object.getOwnPropertyDescriptor(window.HTMLSelectElement.prototype, 'value').set;
     act(() => {
       selectSetter.call(budget, '2');

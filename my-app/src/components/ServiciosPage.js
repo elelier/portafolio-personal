@@ -77,8 +77,8 @@ function ServiceRow({ id, index, language, t }) {
 
 function IdeaForm({ language, t }) {
   const f = t.form;
-  // when y budget guardan el índice de la opción para que sigan siendo válidos al cambiar de idioma.
-  const [values, setValues] = useState({ name: '', mail: '', business: '', goal: '', today: '', when: 0, budget: 0 });
+  // budget guarda el índice de la opción para que sigan siendo válidos al cambiar de idioma.
+  const [values, setValues] = useState({ name: '', mail: '', goal: '', budget: 0 });
   const [feedback, setFeedback] = useState({ type: '', message: '' });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const { submitContact, useGoogleContact, turnstileSiteKey, turnstileToken, turnstileContainerRef } = useContactSubmit(language);
@@ -89,18 +89,15 @@ function IdeaForm({ language, t }) {
   const buildMessage = (intro) => {
     const lines = (goal) => [
       intro,
-      values.business.trim() && `• ${f.business} ${values.business.trim()}`,
-      `• ${f.goal} ${goal}`,
-      values.today.trim() && `• ${f.today} ${values.today.trim()}`,
-      `• ${f.when} ${f.whenOptions[values.when]}`,
-      `• ${f.budget}: ${f.budgetOptions[values.budget]}`,
+      goal,
+      `${f.budget.replace(/\s*\(.*\)$/, '')}: ${f.budgetOptions[values.budget]}`,
     ].filter(Boolean).join('\n');
     const goal = values.goal.trim();
     const room = CONTACT_MESSAGE_MAX - lines('').length;
     return lines(goal.length > room ? `${goal.slice(0, Math.max(room - 1, 0))}…` : goal);
   };
 
-  const trackDetails = () => ({ language, budget: f.budgetOptions[values.budget], when: f.whenOptions[values.when] });
+  const trackDetails = () => ({ language, budget: f.budgetOptions[values.budget] });
 
   const handleSubmit = async (event) => {
     event.preventDefault();
@@ -125,7 +122,7 @@ function IdeaForm({ language, t }) {
       });
       trackEvent('idea_form_submit', { ...trackDetails(), channel: 'email' });
       setFeedback({ type: status === 'partial' ? 'warning' : 'success', message: status === 'partial' ? f.partial : f.success });
-      setValues({ name: '', mail: '', business: '', goal: '', today: '', when: 0, budget: 0 });
+      setValues({ name: '', mail: '', goal: '', budget: 0 });
     } catch (error) {
       setFeedback({ type: 'error', message: error instanceof ContactSecurityError ? f.security : f.error });
     } finally {
@@ -154,40 +151,24 @@ function IdeaForm({ language, t }) {
         </label>
       </div>
       <label>
-        <span>{f.business}</span>
-        <input type="text" value={values.business} onChange={update('business')} placeholder={f.businessPlaceholder} maxLength={80} />
-      </label>
-      <label>
         <span>{f.goal} *</span>
         <textarea
           value={values.goal}
           onChange={update('goal')}
           placeholder={f.goalPlaceholder}
-          rows={3}
-          maxLength={300}
+          rows={4}
+          maxLength={400}
           aria-invalid={invalid && !values.goal.trim()}
           aria-describedby={feedback.message ? 'svc-form-feedback' : undefined}
           required
         />
       </label>
       <label>
-        <span>{f.today}</span>
-        <input type="text" value={values.today} onChange={update('today')} placeholder={f.todayPlaceholder} maxLength={80} />
+        <span>{f.budget}</span>
+        <select value={values.budget} onChange={(event) => setValues((current) => ({ ...current, budget: Number(event.target.value) }))}>
+          {f.budgetOptions.map((option, index) => <option key={option} value={index}>{option}</option>)}
+        </select>
       </label>
-      <div className="svc-form__row">
-        <label>
-          <span>{f.when}</span>
-          <select value={values.when} onChange={(event) => setValues((current) => ({ ...current, when: Number(event.target.value) }))}>
-            {f.whenOptions.map((option, index) => <option key={option} value={index}>{option}</option>)}
-          </select>
-        </label>
-        <label>
-          <span>{f.budget}</span>
-          <select value={values.budget} onChange={(event) => setValues((current) => ({ ...current, budget: Number(event.target.value) }))}>
-            {f.budgetOptions.map((option, index) => <option key={option} value={index}>{option}</option>)}
-          </select>
-        </label>
-      </div>
       {useGoogleContact && (
         <>
           <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="svc-form__honeypot" />
