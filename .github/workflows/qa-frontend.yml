@@ -64,6 +64,11 @@ jobs:
           grep -Fq '<loc>https://elelier.com/en/</loc>' build/sitemap.xml
           grep -Fq '<loc>https://elelier.com/pt-br/</loc>' build/sitemap.xml
 
+      - name: Verify /servicios indexability (ES, EN, PT-BR)
+        run: |
+          node --test scripts/verify-services-seo.test.cjs
+          node scripts/verify-services-seo.cjs build
+
       - name: Verify local build HTTP server contract
         run: node --test scripts/serve-built-pages.test.cjs
 

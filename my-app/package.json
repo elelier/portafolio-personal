@@ -33,7 +33,8 @@
     "predeploy": "npm run build",
     "generate-client-data": "node scripts/security/generate-client-data.js",
     "security-check": "npm audit && prettier-package-json --list-different",
-    "pre-prod": "npm run build && serve -s build"
+    "pre-prod": "npm run build && serve -s build",
+    "verify:seo-servicios": "node scripts/verify-services-seo.cjs build"
   },
   "eslintConfig": {
     "extends": [
