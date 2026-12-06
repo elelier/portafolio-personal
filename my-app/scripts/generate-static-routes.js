@@ -204,9 +204,9 @@ for (const { prefix, lang, robots } of blogLocales) {
 // la vista previa al compartir por WhatsApp.
 const { SERVICES_SEO, REFER_SEO } = require('../src/data/servicesSeo');
 const serviceLocales = [
-  { key: 'es', prefix: '', lang: null },
-  { key: 'en', prefix: 'en', lang: 'en' },
-  { key: 'pt-br', prefix: 'pt-br', lang: 'pt-BR' },
+  { key: 'es', prefix: '', lang: null, ogLocale: 'es_MX' },
+  { key: 'en', prefix: 'en', lang: 'en', ogLocale: 'en_US' },
+  { key: 'pt-br', prefix: 'pt-br', lang: 'pt-BR', ogLocale: 'pt_BR' },
 ];
 const servicesAlternates = [
   ['es', 'https://elelier.com/servicios/'],
@@ -214,7 +214,7 @@ const servicesAlternates = [
   ['pt-BR', 'https://elelier.com/pt-br/servicios/'],
   ['x-default', 'https://elelier.com/servicios/'],
 ];
-for (const { key, prefix, lang } of serviceLocales) {
+for (const { key, prefix, lang, ogLocale } of serviceLocales) {
   for (const [route, seo, robots, alternates] of [
     ['servicios', SERVICES_SEO[key], 'index,follow', servicesAlternates],
     ['recomienda', REFER_SEO[key], 'noindex,follow', []],
@@ -222,7 +222,7 @@ for (const { key, prefix, lang } of serviceLocales) {
     const url = `https://elelier.com/${prefix ? `${prefix}/` : ''}${route}/`;
     const routeDir = path.join(buildDir, prefix, route);
     fs.mkdirSync(routeDir, { recursive: true });
-    fs.writeFileSync(path.join(routeDir, 'index.html'), buildBlogHtml(indexHtml, {
+    let html = buildBlogHtml(indexHtml, {
       title: seo.title,
       description: seo.description,
       canonical: url,
@@ -230,7 +230,13 @@ for (const { key, prefix, lang } of serviceLocales) {
       robots,
       lang,
       alternates,
-    }));
+    });
+    // og:locale del idioma (vista previa al compartir) y sin las keywords genéricas en español
+    // de la plantilla en las versiones EN y PT-BR.
+    html = replaceOrInsertHeadTag(html, /<meta\b(?=[^>]*\bproperty=["']og:locale["'])[^>]*>/i,
+      `<meta property="og:locale" content="${ogLocale}" data-rh="true">`);
+    if (prefix) html = html.replace(/\s*<meta\b(?=[^>]*\bname=["']keywords["'])[^>]*>/i, '');
+    fs.writeFileSync(path.join(routeDir, 'index.html'), html);
   }
 }
 
