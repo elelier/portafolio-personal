@@ -30,10 +30,10 @@ Para cuadrar Core DB contra la hoja: `signals.data->>'submission_id'` = `contact
 | Variable | Tipo | Valor |
 | --- | --- | --- |
 | `CORE_DB_URL` | Texto | `https://adntcjusglrkeolucbyk.supabase.co` (sin `/` final) |
-| `CORE_DB_PUBLISHABLE_KEY` | Secreto | Publishable key (`sb_publishable_…`) o la `anon` legacy del proyecto Core DB |
+| `CORE_DB_PUBLISHABLE_KEY` | Secreto | Publishable key (`sb_publishable_…`) del proyecto Core DB. La `anon` legacy también funciona, pero Supabase la retira a fines de 2026 |
 | `CORE_SIGNALS_ENABLED` | Texto | `true` |
 
-Las tres tienen que estar; si falta una, la señal queda apagada sin errores. La llave es la pública del proyecto (`submit_signal` está concedida a `anon` y valida espacio, app, vínculo, tamaños y un límite de 60 por 10 min). Nunca usar la `service_role`/secret key.
+Las tres tienen que estar; si falta una, la señal queda apagada sin errores. La llave es la pública del proyecto (`submit_signal` está concedida a `anon` y valida espacio, app, vínculo, tamaños y un límite de 60 por 10 min). Nunca usar la `service_role`/secret key. Las `sb_…` se mandan solo en el header `apikey` (Supabase rechaza `Authorization: Bearer sb_…`); la legacy va en ambos.
 
 Recomendado **solo en Production**: Preview comparte hoja y correos con Production y mandaría señales de pruebas.
 

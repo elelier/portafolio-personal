@@ -116,6 +116,7 @@ test('new contact sends exactly one Core DB signal through waitUntil without cha
   assert.equal(coreCalls.length, 1);
   assert.equal(coreCalls[0].url, 'https://abcdefghijklmnopqrst.supabase.co/rest/v1/rpc/submit_signal');
   assert.equal(coreCalls[0].options.headers.apikey, 'sb_publishable_test');
+  assert.equal('authorization' in coreCalls[0].options.headers, false);
   const { payload } = JSON.parse(coreCalls[0].options.body);
   assert.deepEqual(payload, {
     space_key: 'elelier', app_key: 'elelier-web', kind: 'lead', title: 'Nuevo contacto desde Servicios',
@@ -170,4 +171,12 @@ test('signals stay off unless flag, valid Supabase URL and key are all present; 
   assert.equal(payload.data.origin, 'unknown');
   assert.equal(payload.title, 'Nuevo contacto desde elelier.com');
   assert.equal('route' in payload || 'budget' in payload.data, false);
+});
+
+test('legacy anon JWT keys also go as Bearer', async () => {
+  const f = coreStub({ ...accepted, duplicate: false });
+  await handleContact(makeRequest(data), { ...core, CORE_DB_PUBLISHABLE_KEY: 'eyJhbGciOi.legacy.anon' }, f.fetch);
+  const headers = f.calls.find((c) => c.url.includes('supabase.co')).options.headers;
+  assert.equal(headers.apikey, 'eyJhbGciOi.legacy.anon');
+  assert.equal(headers.authorization, 'Bearer eyJhbGciOi.legacy.anon');
 });

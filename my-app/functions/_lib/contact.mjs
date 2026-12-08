@@ -90,16 +90,20 @@ export function buildCoreSignal(payload, context) {
   };
 }
 
+// Las llaves nuevas (sb_publishable_…) van solo en apikey: en Authorization Supabase las rechaza
+// como «Invalid JWT». La anon legacy (JWT) sí necesita el Bearer.
+function coreHeaders(key) {
+  const headers = { 'content-type': 'application/json', apikey: key };
+  if (!key.startsWith('sb_')) headers.authorization = `Bearer ${key}`;
+  return headers;
+}
+
 // Nunca lanza: si Core DB falla, el contacto ya quedó guardado y notificado.
 export async function sendCoreSignal(env, signal, fetchImpl = fetch) {
   try {
     const response = await fetchImpl(`${env.CORE_DB_URL}/rest/v1/rpc/submit_signal`, {
       method: 'POST',
-      headers: {
-        'content-type': 'application/json',
-        apikey: env.CORE_DB_PUBLISHABLE_KEY,
-        authorization: `Bearer ${env.CORE_DB_PUBLISHABLE_KEY}`
-      },
+      headers: coreHeaders(env.CORE_DB_PUBLISHABLE_KEY),
       body: JSON.stringify({ payload: signal }),
       signal: AbortSignal.timeout(5000)
     });
