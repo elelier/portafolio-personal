@@ -403,7 +403,7 @@ describe('Contacto on Google Preview', () => {
     const [url, request] = global.fetch.mock.calls[0];
     const body = JSON.parse(request.body);
     expect(url).toBe('/api/contact');
-    expect(body).toMatchObject({ name: 'Ana', mail: 'ana@example.com', message: 'Necesito ayuda con un proceso.', website: '', language: 'es', turnstileToken: 'qa-turnstile-token' });
+    expect(body).toMatchObject({ name: 'Ana', mail: 'ana@example.com', message: 'Necesito ayuda con un proceso.', website: '', language: 'es', turnstileToken: 'qa-turnstile-token', origin: 'contacto' });
     expect(body.submissionId).toMatch(/^[0-9a-f]{8}-[0-9a-f-]{27,}$/i);
     expect(container.querySelector('[aria-live="polite"]').textContent).toContain('Gracias, ya recibí tu mensaje.');
     expect(window.turnstile.reset).toHaveBeenCalledTimes(1);

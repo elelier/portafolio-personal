@@ -46,7 +46,75 @@ function cleanPayload(input) {
   return { name, mail, message, submissionId: input.submissionId, language: input.language };
 }
 
-export async function handleContact(request, env, fetchImpl = fetch) {
+// Datos solo para la señal de Core DB. Son opcionales y nunca invalidan el contacto.
+const ORIGINS = {
+  servicios: { route: '/servicios', actionLabel: 'Cuéntame tu idea' },
+  contacto: { route: '/#contacto', actionLabel: 'Formulario de contacto' }
+};
+
+function signalContext(input) {
+  const origin = Object.hasOwn(ORIGINS, input.origin) ? input.origin : null;
+  const budget = typeof input.budget === 'string' && input.budget.trim() && input.budget.trim().length <= 80 ? input.budget.trim() : null;
+  return { origin, budget };
+}
+
+// Fase 2 de elelier-core-db#40: una señal por contacto nuevo. Solo se llama cuando Apps Script
+// confirmó duplicate:false, así un reintento con el mismo submissionId no la repite.
+export const CORE_SPACE_KEY = 'elelier';
+export const CORE_APP_KEY = 'elelier-web';
+const CORE_DB_URL = /^https:\/\/[a-z0-9]{20}\.supabase\.co$/;
+
+export function coreSignalsConfigured(env) {
+  return env?.CORE_SIGNALS_ENABLED === 'true' && CORE_DB_URL.test(env?.CORE_DB_URL || '') && Boolean(env?.CORE_DB_PUBLISHABLE_KEY);
+}
+
+export function buildCoreSignal(payload, context) {
+  const where = ORIGINS[context.origin];
+  const label = context.origin === 'servicios' ? 'Servicios' : context.origin === 'contacto' ? 'Contacto' : 'elelier.com';
+  return {
+    space_key: CORE_SPACE_KEY,
+    app_key: CORE_APP_KEY,
+    kind: 'lead',
+    title: `Nuevo contacto desde ${label}`,
+    summary: payload.message,
+    priority: 'medium',
+    ...(where ? { route: where.route, action_label: where.actionLabel } : {}),
+    person: { full_name: payload.name, email: payload.mail, preferred_channel: 'email' },
+    data: {
+      submission_id: payload.submissionId,
+      origin: context.origin || 'unknown',
+      language: payload.language,
+      ...(context.budget ? { budget: context.budget } : {}),
+      sheet: 'contact_v2'
+    }
+  };
+}
+
+// Nunca lanza: si Core DB falla, el contacto ya quedó guardado y notificado.
+export async function sendCoreSignal(env, signal, fetchImpl = fetch) {
+  try {
+    const response = await fetchImpl(`${env.CORE_DB_URL}/rest/v1/rpc/submit_signal`, {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        apikey: env.CORE_DB_PUBLISHABLE_KEY,
+        authorization: `Bearer ${env.CORE_DB_PUBLISHABLE_KEY}`
+      },
+      body: JSON.stringify({ payload: signal }),
+      signal: AbortSignal.timeout(5000)
+    });
+    if (!response.ok) {
+      console.warn('core_signal_failed', { status: response.status, submissionId: signal.data.submission_id });
+      return false;
+    }
+    return true;
+  } catch (error) {
+    console.warn('core_signal_failed', { status: 0, reason: error?.name || 'error', submissionId: signal.data.submission_id });
+    return false;
+  }
+}
+
+export async function handleContact(request, env, fetchImpl = fetch, waitUntil = null) {
   if (request.method !== 'POST') return json({ ok: false, error: 'method_not_allowed' }, 405);
   if (!request.headers.get('content-type')?.toLowerCase().startsWith('application/json')) {
     return json({ ok: false, error: 'unsupported_media_type' }, 415);
@@ -97,6 +165,11 @@ export async function handleContact(request, env, fetchImpl = fetch) {
       return json({ ok: false, error: 'backend_failure' }, 502);
     }
     const notificationStatus = result.internalMailSent && result.autoReplySent ? 'sent' : 'partial';
+    if (result.duplicate === false && coreSignalsConfigured(env)) {
+      const pending = sendCoreSignal(env, buildCoreSignal(payload, signalContext(input)), fetchImpl);
+      if (typeof waitUntil === 'function') waitUntil(pending);
+      else await pending;
+    }
     return json({ ok: true, submissionId: payload.submissionId, notificationStatus }, notificationStatus === 'sent' ? 201 : 202);
   } catch {
     return json({ ok: false, error: 'backend_failure' }, 502);

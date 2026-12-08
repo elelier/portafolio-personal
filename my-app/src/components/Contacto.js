@@ -113,7 +113,7 @@ function Contacto({ style }) {
   const location = useLocation();
   const prefersReducedMotion = usePrefersReducedMotion();
   const AnimatedSection = prefersReducedMotion ? 'section' : motion.section;
-  const { submitContact, useGoogleContact, turnstileSiteKey, turnstileToken, turnstileContainerRef } = useContactSubmit(language);
+  const { submitContact, useGoogleContact, turnstileSiteKey, turnstileToken, turnstileContainerRef } = useContactSubmit(language, 'contacto');
 
   const [name, setName] = useState('');
   const [mail, setMail] = useState('');
