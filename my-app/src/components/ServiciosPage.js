@@ -81,7 +81,7 @@ function IdeaForm({ language, t }) {
   const [values, setValues] = useState({ name: '', mail: '', goal: '', budget: 0 });
   const [feedback, setFeedback] = useState({ type: '', message: '' });
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const { submitContact, useGoogleContact, turnstileSiteKey, turnstileToken, turnstileContainerRef } = useContactSubmit(language);
+  const { submitContact, useGoogleContact, turnstileSiteKey, turnstileToken, turnstileContainerRef } = useContactSubmit(language, 'servicios');
 
   const update = (field) => (event) => setValues((current) => ({ ...current, [field]: event.target.value }));
 
@@ -118,6 +118,7 @@ function IdeaForm({ language, t }) {
         name: values.name.trim(),
         mail,
         message: buildMessage(''),
+        budget: f.budgetOptions[values.budget],
         website: event.currentTarget.elements.namedItem('website')?.value || ''
       });
       trackEvent('idea_form_submit', { ...trackDetails(), channel: 'email' });

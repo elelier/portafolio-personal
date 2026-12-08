@@ -88,3 +88,95 @@ test('upstream error, malformed result and mismatched submission id cannot show 
   assert.equal(response.status, 502);
   assert.equal(JSON.stringify(await response.json()).includes('backend secret error'), false);
 });
+
+// Fase 2 de elelier-core-db#40: señal a Core DB solo para contactos nuevos.
+const core = { ...secrets, CORE_SIGNALS_ENABLED: 'true', CORE_DB_URL: 'https://abcdefghijklmnopqrst.supabase.co', CORE_DB_PUBLISHABLE_KEY: 'sb_publishable_test' };
+const coreStub = (upstream, coreResponse = () => Response.json({ ok: true, signal_id: 'x' })) => {
+  const calls = [];
+  return {
+    calls,
+    fetch: async (url, options) => {
+      calls.push({ url: String(url), options });
+      if (String(url).includes('siteverify')) return Response.json({ success: true });
+      if (String(url).includes('supabase.co')) return coreResponse();
+      return Response.json(upstream);
+    }
+  };
+};
+
+test('new contact sends exactly one Core DB signal through waitUntil without changing the receipt', async () => {
+  const f = coreStub({ ...accepted, duplicate: false });
+  const pending = [];
+  const response = await handleContact(makeRequest({ ...data, origin: 'servicios', budget: 'Menos de $15,000 MXN' }), core, f.fetch, (p) => pending.push(p));
+  assert.equal(response.status, 201);
+  assert.deepEqual(await response.json(), { ok: true, submissionId: data.submissionId, notificationStatus: 'sent' });
+  assert.equal(pending.length, 1);
+  assert.equal(await pending[0], true);
+  const coreCalls = f.calls.filter((c) => c.url.includes('supabase.co'));
+  assert.equal(coreCalls.length, 1);
+  assert.equal(coreCalls[0].url, 'https://abcdefghijklmnopqrst.supabase.co/rest/v1/rpc/submit_signal');
+  assert.equal(coreCalls[0].options.headers.apikey, 'sb_publishable_test');
+  assert.equal('authorization' in coreCalls[0].options.headers, false);
+  const { payload } = JSON.parse(coreCalls[0].options.body);
+  assert.deepEqual(payload, {
+    space_key: 'elelier', app_key: 'elelier-web', kind: 'lead', title: 'Nuevo contacto desde Servicios',
+    summary: data.message, priority: 'medium', route: '/servicios', action_label: 'Cuéntame tu idea',
+    person: { full_name: data.name, email: data.mail, preferred_channel: 'email' },
+    data: { submission_id: data.submissionId, origin: 'servicios', language: 'es', budget: 'Menos de $15,000 MXN', sheet: 'contact_v2' }
+  });
+  const appsScriptBody = JSON.parse(f.calls[1].options.body);
+  assert.equal('origin' in appsScriptBody || 'budget' in appsScriptBody, false);
+});
+
+test('home contact is labelled as Contacto and partial email still signals', async () => {
+  const f = coreStub({ ...accepted, duplicate: false, autoReplySent: false });
+  const response = await handleContact(makeRequest({ ...data, origin: 'contacto' }), core, f.fetch);
+  assert.equal(response.status, 202);
+  const { payload } = JSON.parse(f.calls.find((c) => c.url.includes('supabase.co')).options.body);
+  assert.equal(payload.route, '/#contacto');
+  assert.equal(payload.data.origin, 'contacto');
+  assert.equal('budget' in payload.data, false);
+});
+
+test('retries that Apps Script marks duplicate, or receipts without the flag, never signal', async () => {
+  for (const upstream of [{ ...accepted, duplicate: true }, accepted]) {
+    const f = coreStub(upstream);
+    const pending = [];
+    const response = await handleContact(makeRequest({ ...data, origin: 'servicios' }), core, f.fetch, (p) => pending.push(p));
+    assert.equal(response.status, 201);
+    assert.equal(pending.length, 0);
+    assert.equal(f.calls.some((c) => c.url.includes('supabase.co')), false);
+  }
+});
+
+test('Core DB errors or timeouts never change the visitor response', async () => {
+  for (const coreResponse of [() => new Response('nope', { status: 400 }), () => { throw new Error('timeout'); }]) {
+    const f = coreStub({ ...accepted, duplicate: false }, coreResponse);
+    const pending = [];
+    const response = await handleContact(makeRequest(data), core, f.fetch, (p) => pending.push(p));
+    assert.equal(response.status, 201);
+    assert.equal(await pending[0], false);
+  }
+});
+
+test('signals stay off unless flag, valid Supabase URL and key are all present; bad origin is ignored', async () => {
+  for (const env of [secrets, { ...core, CORE_SIGNALS_ENABLED: 'false' }, { ...core, CORE_DB_PUBLISHABLE_KEY: '' }, { ...core, CORE_DB_URL: 'https://evil.example.com' }]) {
+    const f = coreStub({ ...accepted, duplicate: false });
+    assert.equal((await handleContact(makeRequest(data), env, f.fetch)).status, 201);
+    assert.equal(f.calls.some((c) => !c.url.includes('siteverify') && !c.url.includes('script.google')), false);
+  }
+  const f = coreStub({ ...accepted, duplicate: false });
+  assert.equal((await handleContact(makeRequest({ ...data, origin: 'admin', budget: 'x'.repeat(81) }), core, f.fetch)).status, 201);
+  const { payload } = JSON.parse(f.calls.find((c) => c.url.includes('supabase.co')).options.body);
+  assert.equal(payload.data.origin, 'unknown');
+  assert.equal(payload.title, 'Nuevo contacto desde elelier.com');
+  assert.equal('route' in payload || 'budget' in payload.data, false);
+});
+
+test('legacy anon JWT keys also go as Bearer', async () => {
+  const f = coreStub({ ...accepted, duplicate: false });
+  await handleContact(makeRequest(data), { ...core, CORE_DB_PUBLISHABLE_KEY: 'eyJhbGciOi.legacy.anon' }, f.fetch);
+  const headers = f.calls.find((c) => c.url.includes('supabase.co')).options.headers;
+  assert.equal(headers.apikey, 'eyJhbGciOi.legacy.anon');
+  assert.equal(headers.authorization, 'Bearer eyJhbGciOi.legacy.anon');
+});

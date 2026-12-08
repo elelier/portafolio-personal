@@ -20,7 +20,8 @@ function newContactSubmissionId() {
   return [hex.slice(0, 8), hex.slice(8, 12), hex.slice(12, 16), hex.slice(16, 20), hex.slice(20)].join('-');
 }
 
-export function useContactSubmit(language) {
+// origin ('servicios' | 'contacto') solo alimenta la señal de Core DB; no cambia la hoja ni los correos.
+export function useContactSubmit(language, origin) {
   // The default remains BuildShip in every build without an explicit Preview flag.
   const useGoogleContact = process.env.REACT_APP_CONTACT_PROVIDER === 'google';
   const turnstileSiteKey = process.env.REACT_APP_TURNSTILE_SITE_KEY;
@@ -62,7 +63,7 @@ export function useContactSubmit(language) {
   }, [useGoogleContact, turnstileSiteKey]);
 
   // Resuelve 'sent' o 'partial' (guardado, pero falló un correo). Lanza ContactSecurityError o Error.
-  const submitContact = useCallback(async ({ name, mail, message, website = '' }) => {
+  const submitContact = useCallback(async ({ name, mail, message, website = '', budget = '' }) => {
     if (useGoogleContact && (!turnstileSiteKey || !turnstileToken)) {
       throw new ContactSecurityError('turnstile');
     }
@@ -74,7 +75,8 @@ export function useContactSubmit(language) {
           ? pendingContactRef.current.submissionId
           : newContactSubmissionId();
         pendingContactRef.current = { fingerprint, submissionId };
-        Object.assign(body, { submissionId, website, turnstileToken, language });
+        Object.assign(body, { submissionId, website, turnstileToken, language, origin });
+        if (budget) body.budget = budget;
       }
       const response = await fetch(useGoogleContact ? GOOGLE_CONTACT_ENDPOINT : CONTACT_ENDPOINT, {
         method: 'POST',
@@ -105,7 +107,7 @@ export function useContactSubmit(language) {
         }
       }
     }
-  }, [useGoogleContact, turnstileSiteKey, turnstileToken, language]);
+  }, [useGoogleContact, turnstileSiteKey, turnstileToken, language, origin]);
 
   return {
     submitContact,
