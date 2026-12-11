@@ -6,7 +6,6 @@ import { LanguageContext } from '../contexts/LanguageContext';
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 
-const CONTACT_ENDPOINT = 'https://81ocg9.buildship.run/contact_me';
 const WHATSAPP_URL = 'https://wa.me/528117801157';
 const EMAIL = 'hola@elelier.com';
 
@@ -213,8 +212,7 @@ describe('Contacto', () => {
     cleanup();
   });
 
-  it('submits the exact current endpoint payload on success', async () => {
-    global.fetch.mockResolvedValue({ ok: true });
+  it('never sends anything when the Google provider is not configured (BuildShip retired)', async () => {
     const { container, cleanup } = renderContacto('es');
 
     setFieldValue(getFieldByLabel(container, 'Tu nombre'), 'Ana');
@@ -227,98 +225,14 @@ describe('Contacto', () => {
     submitForm(container);
     await act(async () => {});
 
-    expect(global.fetch).toHaveBeenCalledTimes(1);
-    expect(global.fetch).toHaveBeenCalledWith(CONTACT_ENDPOINT, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        name: 'Ana',
-        mail: 'ana@example.com',
-        message: 'Quiero simplificar un proceso interno.'
-      })
-    });
-
-    cleanup();
-  });
-
-  it('disables the submit button while sending and prevents double submit', () => {
-    const pending = createDeferred();
-    global.fetch.mockReturnValue(pending.promise);
-    const { container, cleanup } = renderContacto('es');
-
-    setFieldValue(getFieldByLabel(container, 'Tu nombre'), 'Ana');
-    setFieldValue(getFieldByLabel(container, 'Tu correo'), 'ana@example.com');
-    setFieldValue(
-      getFieldByLabel(container, 'Cuéntame sobre la oportunidad profesional o el reto que quieres resolver'),
-      'Necesito automatizar seguimiento.'
-    );
-
-    submitForm(container);
-    const button = container.querySelector('button[type="submit"]');
-    expect(button.disabled).toBe(true);
-    expect(button.textContent).toContain('Enviando mensaje…');
-
-    submitForm(container);
-    expect(global.fetch).toHaveBeenCalledTimes(1);
-
-    act(() => {
-      pending.resolve({ ok: true });
-    });
-
-    cleanup();
-  });
-
-  it('shows the approved success message', async () => {
-    global.fetch.mockResolvedValue({ ok: true });
-    const { container, cleanup } = renderContacto('es');
-
-    setFieldValue(getFieldByLabel(container, 'Tu nombre'), 'Ana');
-    setFieldValue(getFieldByLabel(container, 'Tu correo'), 'ana@example.com');
-    setFieldValue(
-      getFieldByLabel(container, 'Cuéntame sobre la oportunidad profesional o el reto que quieres resolver'),
-      'Quiero crear una herramienta.'
-    );
-
-    submitForm(container);
-    await act(async () => {});
-
+    expect(global.fetch).not.toHaveBeenCalled();
     expect(container.querySelector('[aria-live="polite"]').textContent).toContain(
-      'Gracias, ya recibí tu mensaje. Revisaré el contexto y te responderé con el siguiente paso más útil.'
+      'No pude enviar tu mensaje en este momento. Puedes escribirme por WhatsApp o correo.'
     );
+    expect(container.querySelector(`a[href="${WHATSAPP_URL}"]`)).toBeTruthy();
+    expect(container.innerHTML).not.toContain('buildship');
 
     cleanup();
-  });
-
-  it('shows WhatsApp and email fallbacks for HTTP errors and network errors', async () => {
-    const cases = [
-      () => Promise.resolve({ ok: false }),
-      () => Promise.reject(new Error('network'))
-    ];
-
-    for (const createResponse of cases) {
-      global.fetch.mockReset();
-      global.fetch.mockImplementation(createResponse);
-      const { container, cleanup } = renderContacto('es');
-
-      setFieldValue(getFieldByLabel(container, 'Tu nombre'), 'Ana');
-      setFieldValue(getFieldByLabel(container, 'Tu correo'), 'ana@example.com');
-      setFieldValue(
-        getFieldByLabel(container, 'Cuéntame sobre la oportunidad profesional o el reto que quieres resolver'),
-        'Quiero digitalizar atención.'
-      );
-
-      submitForm(container);
-      await act(async () => {});
-
-      expect(container.querySelector('[aria-live="polite"]').textContent).toContain(
-        'No pude enviar tu mensaje en este momento. Puedes escribirme por WhatsApp o correo.'
-      );
-      expect(container.querySelector(`a[href="${WHATSAPP_URL}"]`)).toBeTruthy();
-      expect(container.querySelectorAll(`a[href="mailto:${EMAIL}"]`)).toHaveLength(2);
-      expect(container.innerHTML).not.toContain('loya.elier@gmail.com');
-
-      cleanup();
-    }
   });
 
   it('does not render removed legacy routes, assets or scheduling copy', () => {
@@ -405,7 +319,9 @@ describe('Contacto on Google Preview', () => {
     expect(url).toBe('/api/contact');
     expect(body).toMatchObject({ name: 'Ana', mail: 'ana@example.com', message: 'Necesito ayuda con un proceso.', website: '', language: 'es', turnstileToken: 'qa-turnstile-token', origin: 'contacto' });
     expect(body.submissionId).toMatch(/^[0-9a-f]{8}-[0-9a-f-]{27,}$/i);
-    expect(container.querySelector('[aria-live="polite"]').textContent).toContain('Gracias, ya recibí tu mensaje.');
+    expect(container.querySelector('[aria-live="polite"]').textContent).toContain(
+      'Gracias, ya recibí tu mensaje. Revisaré el contexto y te responderé con el siguiente paso más útil.'
+    );
     expect(window.turnstile.reset).toHaveBeenCalledTimes(1);
     cleanup();
   });
@@ -435,6 +351,57 @@ describe('Contacto on Google Preview', () => {
     expect(container.querySelector('[aria-live="polite"]').textContent).toContain('No pude enviar tu mensaje');
     expect(getFieldByLabel(container, 'Tu nombre').value).toBe('Ana');
     cleanup();
+  });
+
+  it('disables the submit button while sending and prevents double submit', () => {
+    const pending = createDeferred();
+    global.fetch.mockReturnValue(pending.promise);
+    const { container, cleanup } = renderContacto('es');
+    fillGoogleContact(container);
+    approveCaptcha();
+
+    submitForm(container);
+    const button = container.querySelector('button[type="submit"]');
+    expect(button.disabled).toBe(true);
+    expect(button.textContent).toContain('Enviando mensaje…');
+
+    submitForm(container);
+    expect(global.fetch).toHaveBeenCalledTimes(1);
+
+    act(() => {
+      pending.resolve({ ok: false });
+    });
+
+    cleanup();
+  });
+
+  it('shows WhatsApp and email fallbacks for HTTP errors and network errors', async () => {
+    const cases = [
+      () => Promise.resolve({ ok: false }),
+      () => Promise.reject(new Error('network'))
+    ];
+
+    for (const createResponse of cases) {
+      global.fetch.mockReset();
+      window.turnstile.render.mockClear();
+      global.fetch.mockImplementation(createResponse);
+      const { container, cleanup } = renderContacto('es');
+
+      fillGoogleContact(container);
+      approveCaptcha();
+
+      submitForm(container);
+      await act(async () => {});
+
+      expect(container.querySelector('[aria-live="polite"]').textContent).toContain(
+        'No pude enviar tu mensaje en este momento. Puedes escribirme por WhatsApp o correo.'
+      );
+      expect(container.querySelector(`a[href="${WHATSAPP_URL}"]`)).toBeTruthy();
+      expect(container.querySelectorAll(`a[href="mailto:${EMAIL}"]`)).toHaveLength(2);
+      expect(container.innerHTML).not.toContain('loya.elier@gmail.com');
+
+      cleanup();
+    }
   });
 
   it('does not send anything when security verification has not completed', () => {

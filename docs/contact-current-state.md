@@ -9,7 +9,7 @@
 - **Formulario público activo:** frontend React → `POST /api/contact` en Cloudflare Pages Functions → Google Apps Script → hoja de Google **Leads**, pestaña `contact_v2`. Las notificaciones se generan desde Apps Script mediante MailApp; la aceptación del envío no garantiza entrega en la bandeja.
 - **Protección:** Cloudflare Turnstile, con widgets independientes de Preview y Production. La Pages Function valida Turnstile antes de delegar.
 - **Fuente de verdad para contactos del sitio:** registro persistido en `contact_v2`; ni GA4 ni el estado visual de envío sustituyen esa confirmación.
-- **BuildShip:** integración anterior conservada en partes del código como referencia/fallback técnico histórico; **no debe describirse como el proveedor productivo actual** ni reactivarse por documentación antigua. El proveedor vigente es el flujo propio Cloudflare + Google aprobado en el corte de octubre de 2026.
+- **BuildShip:** retirado del frontend en diciembre de 2026. Era la vía del spam histórico en `Leads/elelier01` (sin verificación antibots). Sin `REACT_APP_CONTACT_PROVIDER=google` el formulario ya no envía nada: muestra el error con WhatsApp y correo. Apagar el workflow `contact_me` en BuildShip es un paso manual fuera del repo.
 - **No se utiliza Elelier Core DB para este flujo.** Cualquier integración futura sería un proyecto distinto y requeriría aprobación expresa.
 
 ## Contrato del endpoint de contacto

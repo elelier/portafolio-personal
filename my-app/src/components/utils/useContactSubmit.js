@@ -1,8 +1,8 @@
 // Envío compartido del formulario de contacto: lo usan Contacto (home) y el formulario de Servicios.
-// Mismo canal de correo en ambos: /api/contact (Google Apps Script + Turnstile) o BuildShip si no hay bandera.
+// Único canal: /api/contact (Pages Function con Turnstile → Google Apps Script → Leads/contact_v2).
+// El envío directo a BuildShip se retiró en dic 2026: no tenía verificación antibots y era la puerta del spam.
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-export const CONTACT_ENDPOINT = 'https://81ocg9.buildship.run/contact_me';
 export const GOOGLE_CONTACT_ENDPOINT = '/api/contact';
 export const CONTACT_MESSAGE_MAX = 500;
 
@@ -22,7 +22,7 @@ function newContactSubmissionId() {
 
 // origin ('servicios' | 'contacto') solo alimenta la señal de Core DB; no cambia la hoja ni los correos.
 export function useContactSubmit(language, origin) {
-  // The default remains BuildShip in every build without an explicit Preview flag.
+  // Sin la bandera google el formulario no envía nada: muestra el error con WhatsApp y correo.
   const useGoogleContact = process.env.REACT_APP_CONTACT_PROVIDER === 'google';
   const turnstileSiteKey = process.env.REACT_APP_TURNSTILE_SITE_KEY;
   const [turnstileToken, setTurnstileToken] = useState('');
@@ -64,21 +64,21 @@ export function useContactSubmit(language, origin) {
 
   // Resuelve 'sent' o 'partial' (guardado, pero falló un correo). Lanza ContactSecurityError o Error.
   const submitContact = useCallback(async ({ name, mail, message, website = '', budget = '' }) => {
-    if (useGoogleContact && (!turnstileSiteKey || !turnstileToken)) {
+    if (!useGoogleContact) {
+      throw new Error('Contact provider not configured');
+    }
+    if (!turnstileSiteKey || !turnstileToken) {
       throw new ContactSecurityError('turnstile');
     }
     try {
-      const body = { name, mail, message };
-      if (useGoogleContact) {
-        const fingerprint = JSON.stringify({ name, mail, message });
-        const submissionId = pendingContactRef.current?.fingerprint === fingerprint
-          ? pendingContactRef.current.submissionId
-          : newContactSubmissionId();
-        pendingContactRef.current = { fingerprint, submissionId };
-        Object.assign(body, { submissionId, website, turnstileToken, language, origin });
-        if (budget) body.budget = budget;
-      }
-      const response = await fetch(useGoogleContact ? GOOGLE_CONTACT_ENDPOINT : CONTACT_ENDPOINT, {
+      const fingerprint = JSON.stringify({ name, mail, message });
+      const submissionId = pendingContactRef.current?.fingerprint === fingerprint
+        ? pendingContactRef.current.submissionId
+        : newContactSubmissionId();
+      pendingContactRef.current = { fingerprint, submissionId };
+      const body = { name, mail, message, submissionId, website, turnstileToken, language, origin };
+      if (budget) body.budget = budget;
+      const response = await fetch(GOOGLE_CONTACT_ENDPOINT, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json'
@@ -90,7 +90,6 @@ export function useContactSubmit(language, origin) {
         throw new Error('Contact request failed');
       }
 
-      if (!useGoogleContact) return 'sent';
       const receipt = await response.json();
       const expectedNotification = response.status === 201 ? 'sent' : 'partial';
       if ((response.status !== 201 && response.status !== 202) || receipt.ok !== true ||
@@ -100,11 +99,9 @@ export function useContactSubmit(language, origin) {
       pendingContactRef.current = null;
       return expectedNotification;
     } finally {
-      if (useGoogleContact) {
-        setTurnstileToken('');
-        if (window.turnstile && turnstileWidgetRef.current !== null) {
-          window.turnstile.reset(turnstileWidgetRef.current);
-        }
+      setTurnstileToken('');
+      if (window.turnstile && turnstileWidgetRef.current !== null) {
+        window.turnstile.reset(turnstileWidgetRef.current);
       }
     }
   }, [useGoogleContact, turnstileSiteKey, turnstileToken, language, origin]);
