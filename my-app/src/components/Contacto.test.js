@@ -326,6 +326,46 @@ describe('Contacto on Google Preview', () => {
     cleanup();
   });
 
+  it('sends the project chosen on a Casos reales card, lets the visitor remove it and clears it after success', async () => {
+    global.fetch.mockImplementation(async (url, request) => {
+      const body = JSON.parse(request.body);
+      return { ok: true, status: 201, json: async () => ({ ok: true, submissionId: body.submissionId, notificationStatus: 'sent' }) };
+    });
+    const { container, cleanup } = renderContacto('es');
+    expect(container.querySelector('.contacto-project')).toBeNull();
+
+    act(() => window.dispatchEvent(new CustomEvent('elelier:contact-project', { detail: { id: 'mirancho', name: 'MiRancho' } })));
+    expect(container.querySelector('.contacto-project').textContent).toContain('Me escribes sobre: MiRancho');
+
+    fillGoogleContact(container);
+    approveCaptcha();
+    submitForm(container);
+    await act(async () => {});
+
+    expect(JSON.parse(global.fetch.mock.calls[0][1].body)).toMatchObject({ origin: 'contacto', project: 'mirancho' });
+    expect(container.querySelector('[aria-live="polite"]').textContent).toContain('Gracias, ya recibí tu mensaje.');
+    expect(container.querySelector('.contacto-project')).toBeNull();
+
+    act(() => window.dispatchEvent(new CustomEvent('elelier:contact-project', { detail: { id: 'seva', name: 'SeVa' } })));
+    act(() => container.querySelector('.contacto-project__clear').click());
+    expect(container.querySelector('.contacto-project')).toBeNull();
+    cleanup();
+  });
+
+  it('does not send a project when the visitor did not come from a card', async () => {
+    global.fetch.mockImplementation(async (url, request) => {
+      const body = JSON.parse(request.body);
+      return { ok: true, status: 201, json: async () => ({ ok: true, submissionId: body.submissionId, notificationStatus: 'sent' }) };
+    });
+    const { container, cleanup } = renderContacto('es');
+    fillGoogleContact(container);
+    approveCaptcha();
+    submitForm(container);
+    await act(async () => {});
+    expect('project' in JSON.parse(global.fetch.mock.calls[0][1].body)).toBe(false);
+    cleanup();
+  });
+
   it('shows a truthful partial receipt and direct contact links for HTTP 202', async () => {
     global.fetch.mockImplementation(async (_url, request) => {
       const body = JSON.parse(request.body);

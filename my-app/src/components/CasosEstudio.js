@@ -2,19 +2,21 @@ import React, { useRef } from 'react';
 import SwipeDots from './SwipeDots';
 import '../styles/components/CasosEstudio.css';
 import { useLanguage } from '../contexts/LanguageContext';
-import { scrollIntoViewWithMotionPreference } from './utils/generalUtils';
 import { blogPath } from '../data/blogPosts';
 import arqidiaPreview from '../assets/images/casos-arqidia-preview.jpg';
 import oneClicTripPreview from '../assets/images/casos-oneclictrip-preview.jpg';
 import miRanchoPreview from '../assets/images/casos-mirancho-preview.jpg';
 import sevaPreview from '../assets/images/casos-seva-preview.jpg';
 import mtyRespiraPreview from '../assets/images/casos-mtyrespira-preview.jpg';
+import spacePeoplePreview from '../assets/images/casos-spacepeople-preview.jpg';
+import { requestContactAbout } from './utils/contactProject';
 
 const MIRANCHO_URL = 'https://mirancho.elelier.com/';
 const MIRANCHO_ARTICLE_SLUG = 'app-rancho-de-mi-papa';
 const SEVA_URL = 'https://seva.elelier.com/';
 const SEVA_ARTICLE_SLUG = 'vender-mis-cosas-con-mi-propia-app';
 const MTYRESPIRA_URL = 'https://mtyrespira.elelier.com/';
+const SPACEPEOPLE_URL = 'https://spacepeople.elelier.com/';
 
 const content = {
   es: {
@@ -22,6 +24,7 @@ const content = {
     title: 'De un reto concreto a algo que ya funciona',
     description: 'Estrategia, tecnología y operación alineadas para generar resultados medibles.',
     cta: 'Cuéntame qué quieres resolver →',
+    contactText: 'Quiero algo así',
     labels: {
       challenge: 'Reto',
       built: 'Construcción',
@@ -30,6 +33,7 @@ const content = {
     cases: [
       {
         category: 'Ganadería',
+        id: 'mirancho',
         title: 'MiRancho',
         kind: 'own',
         status: 'En uso',
@@ -45,6 +49,7 @@ const content = {
       },
       {
         category: 'Mudanza',
+        id: 'seva',
         title: 'SeVa',
         kind: 'own',
         status: 'Piloto',
@@ -60,6 +65,7 @@ const content = {
       },
       {
         category: 'Ciudad',
+        id: 'monterreyrespira',
         title: 'MonterreyRespira',
         kind: 'own',
         status: 'Pública',
@@ -72,7 +78,23 @@ const content = {
         url: MTYRESPIRA_URL
       },
       {
+        id: 'spacepeople',
+        category: 'Espacio',
+        title: 'Space People Counter',
+        kind: 'own',
+        compact: true,
+        status: 'Pública',
+        preview: spacePeoplePreview,
+        previewAlt: 'Pantalla de Space People Counter con el número de personas que hay ahora en el espacio',
+        challenge: 'Saber cuántas personas hay en el espacio sin buscar entre varias fuentes.',
+        tags: ['Datos en vivo', 'Mapa de la ISS', 'Fuentes de respaldo'],
+        result: 'Cualquiera ve quién está en órbita ahora y por dónde va la ISS.',
+        linkText: 'Ver el contador',
+        url: SPACEPEOPLE_URL
+      },
+      {
         category: 'Arquitectura',
+        id: 'arqidia',
         title: 'Arqidia',
         kind: 'client',
         status: 'Cliente',
@@ -86,6 +108,7 @@ const content = {
       },
       {
         category: 'Viajes a medida',
+        id: 'oneclictrip',
         title: 'OneClicTrip',
         kind: 'client',
         status: 'Cliente',
@@ -104,6 +127,7 @@ const content = {
     title: 'From a concrete challenge to something that works',
     description: 'Strategy, technology and operations aligned to generate measurable results.',
     cta: 'Tell me what you want to solve →',
+    contactText: 'I want one like it',
     labels: {
       challenge: 'Challenge',
       built: 'Build',
@@ -112,6 +136,7 @@ const content = {
     cases: [
       {
         category: 'Livestock',
+        id: 'mirancho',
         title: 'MiRancho',
         kind: 'own',
         status: 'In use',
@@ -127,6 +152,7 @@ const content = {
       },
       {
         category: 'Moving',
+        id: 'seva',
         title: 'SeVa',
         kind: 'own',
         status: 'Pilot',
@@ -142,6 +168,7 @@ const content = {
       },
       {
         category: 'City',
+        id: 'monterreyrespira',
         title: 'MonterreyRespira',
         kind: 'own',
         status: 'Public',
@@ -154,7 +181,23 @@ const content = {
         url: MTYRESPIRA_URL
       },
       {
+        id: 'spacepeople',
+        category: 'Space',
+        title: 'Space People Counter',
+        kind: 'own',
+        compact: true,
+        status: 'Public',
+        preview: spacePeoplePreview,
+        previewAlt: 'Space People Counter screen showing how many people are in space right now',
+        challenge: 'Knowing how many people are in space without digging through several sources.',
+        tags: ['Live data', 'ISS map', 'Backup sources'],
+        result: 'Anyone can see who is in orbit right now and where the ISS is.',
+        linkText: 'See the counter',
+        url: SPACEPEOPLE_URL
+      },
+      {
         category: 'Architecture',
+        id: 'arqidia',
         title: 'Arqidia',
         kind: 'client',
         status: 'Client',
@@ -168,6 +211,7 @@ const content = {
       },
       {
         category: 'Custom travel',
+        id: 'oneclictrip',
         title: 'OneClicTrip',
         kind: 'client',
         status: 'Client',
@@ -186,10 +230,12 @@ const content = {
     title: 'De um desafio concreto a algo que funciona',
     description: 'Estratégia, tecnologia e operações conectadas para gerar resultados mensuráveis.',
     cta: 'Conte qual desafio você quer resolver →',
+    contactText: 'Quero algo assim',
     labels: { challenge: 'Desafio', built: 'Solução', result: 'Resultado' },
     cases: [
       {
         category: 'Pecuária',
+        id: 'mirancho',
         title: 'MiRancho',
         kind: 'own',
         status: 'Em uso',
@@ -205,6 +251,7 @@ const content = {
       },
       {
         category: 'Mudança',
+        id: 'seva',
         title: 'SeVa',
         kind: 'own',
         status: 'Piloto',
@@ -220,6 +267,7 @@ const content = {
       },
       {
         category: 'Cidade',
+        id: 'monterreyrespira',
         title: 'MonterreyRespira',
         kind: 'own',
         status: 'Público',
@@ -232,7 +280,23 @@ const content = {
         url: MTYRESPIRA_URL
       },
       {
+        id: 'spacepeople',
+        category: 'Espaço',
+        title: 'Space People Counter',
+        kind: 'own',
+        compact: true,
+        status: 'Público',
+        preview: spacePeoplePreview,
+        previewAlt: 'Tela do Space People Counter com o número de pessoas no espaço agora',
+        challenge: 'Saber quantas pessoas estão no espaço sem procurar em várias fontes.',
+        tags: ['Dados ao vivo', 'Mapa da ISS', 'Fontes de reserva'],
+        result: 'Qualquer pessoa vê quem está em órbita agora e por onde passa a ISS.',
+        linkText: 'Ver o contador',
+        url: SPACEPEOPLE_URL
+      },
+      {
         category: 'Arquitetura',
+        id: 'arqidia',
         title: 'Arqidia',
         kind: 'client',
         status: 'Cliente',
@@ -246,6 +310,7 @@ const content = {
       },
       {
         category: 'Viagens personalizadas',
+        id: 'oneclictrip',
         title: 'OneClicTrip',
         kind: 'client',
         status: 'Cliente',
@@ -266,8 +331,10 @@ function CasosEstudio({ style }) {
   const t = content[language] || content.es;
   const gridRef = useRef(null);
 
-  const scrollToContacto = () => {
-    scrollIntoViewWithMotionPreference(document.getElementById('contacto'));
+  const scrollToContacto = () => requestContactAbout(null);
+
+  const contactAbout = (caseStudy) => {
+    requestContactAbout({ id: caseStudy.id, name: caseStudy.title });
   };
 
   return (
@@ -279,7 +346,11 @@ function CasosEstudio({ style }) {
       </div>
       <div className="casos-estudio__grid" ref={gridRef}>
         {t.cases.map((caseStudy) => (
-          <article className={`caso-card caso-card--${caseStudy.kind}`} data-case={caseStudy.title.toLowerCase()} key={caseStudy.title}>
+          <article
+            className={`caso-card caso-card--${caseStudy.kind} caso-card--${caseStudy.kind === 'client' || caseStudy.compact ? 'compact' : 'feature'}`}
+            data-case={caseStudy.id}
+            key={caseStudy.id}
+          >
             <div className="caso-card__preview">
               <img src={caseStudy.preview} alt={caseStudy.previewAlt} loading="lazy" />
             </div>
@@ -300,14 +371,29 @@ function CasosEstudio({ style }) {
                 {caseStudy.tags.map((tag) => <li key={tag}>{tag}</li>)}
               </ul>
               <div className="caso-card__links">
-                <a href={caseStudy.url} target="_blank" rel="noopener noreferrer" className="caso-card__link">
+                <a
+                  href={caseStudy.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="caso-card__link"
+                >
                   {caseStudy.linkText}
                 </a>
                 {caseStudy.articleSlug && (
-                  <a href={blogPath(language, caseStudy.articleSlug)} className="caso-card__link caso-card__link--article">
+                  <a
+                    href={blogPath(language, caseStudy.articleSlug)}
+                    className="caso-card__link caso-card__link--article"
+                  >
                     {caseStudy.articleText}
                   </a>
                 )}
+                <button
+                  type="button"
+                  className="caso-card__link caso-card__link--article caso-card__link--contact"
+                  onClick={() => contactAbout(caseStudy)}
+                >
+                  {t.contactText}
+                </button>
               </div>
             </div>
           </article>

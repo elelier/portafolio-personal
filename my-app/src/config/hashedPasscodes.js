@@ -1,4 +1,4 @@
 // ARCHIVO GENERADO AUTOMÁTICAMENTE - NO EDITAR MANUALMENTE
-// Generado el: 2026-11-26T12:56:49.867Z
+// Generado el: 2026-12-12T15:52:14.041Z
 
 export const hashedPasscodes = {};

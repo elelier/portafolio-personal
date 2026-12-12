@@ -83,13 +83,15 @@ describe('CasosEstudio', () => {
     cleanup();
   });
 
-  it('shows own apps as large cards and client work as compact cards, with status and tags', () => {
+  it('shows the main own apps as large cards and Space People plus client work as compact cards, with status and tags', () => {
     const { container, cleanup } = renderCasosEstudio('es');
     const cards = Array.from(container.querySelectorAll('.caso-card'));
 
-    expect(cards.map((card) => card.classList.contains('caso-card--own'))).toEqual([true, true, true, false, false]);
+    expect(cards.map((card) => card.classList.contains('caso-card--own'))).toEqual([true, true, true, true, false, false]);
+    expect(cards.map((card) => card.classList.contains('caso-card--feature'))).toEqual([true, true, true, false, false, false]);
+    expect(cards.map((card) => card.classList.contains('caso-card--compact'))).toEqual([false, false, false, true, true, true]);
     expect(cards.map((card) => card.querySelector('.caso-card__status').textContent)).toEqual([
-      'En uso', 'Piloto', 'Pública', 'Cliente', 'Cliente'
+      'En uso', 'Piloto', 'Pública', 'Pública', 'Cliente', 'Cliente'
     ]);
     expect(cards[0].querySelector('.caso-card__result').textContent).toContain('El ranchero registra y comparte su hato desde el corral.');
     expect(Array.from(cards[0].querySelectorAll('.caso-card__tags li')).map((tag) => tag.textContent)).toEqual([
@@ -113,17 +115,19 @@ describe('CasosEstudio', () => {
 
     const previews = Array.from(container.querySelectorAll('.caso-card__preview img'));
 
-    expect(previews).toHaveLength(5);
+    expect(previews).toHaveLength(6);
     expect(previews[0].getAttribute('alt')).toBe('Pantallas de la app MiRancho sobre una foto de un corral');
     expect(previews[1].getAttribute('alt')).toContain('Pantallas de SeVa');
     expect(previews[2].getAttribute('alt')).toContain('Pantalla de MonterreyRespira');
-    expect(previews[3].getAttribute('alt')).toBe('Preview visual del sitio Arqidia');
-    expect(previews[4].getAttribute('alt')).toBe('Preview visual del sitio OneClicTrip');
+    expect(previews[3].getAttribute('alt')).toContain('Pantalla de Space People Counter');
+    expect(previews[4].getAttribute('alt')).toBe('Preview visual del sitio Arqidia');
+    expect(previews[5].getAttribute('alt')).toBe('Preview visual del sitio OneClicTrip');
     expect(previews[0].getAttribute('src')).toContain('mirancho');
     expect(previews[1].getAttribute('src')).toContain('seva');
     expect(previews[2].getAttribute('src')).toContain('mtyrespira');
-    expect(previews[3].getAttribute('src')).toContain('arqidia');
-    expect(previews[4].getAttribute('src')).toContain('oneclictrip');
+    expect(previews[3].getAttribute('src')).toContain('spacepeople');
+    expect(previews[4].getAttribute('src')).toContain('arqidia');
+    expect(previews[5].getAttribute('src')).toContain('oneclictrip');
 
     cleanup();
   });
@@ -219,6 +223,42 @@ describe('CasosEstudio', () => {
 
     expect(contacto.scrollIntoView).toHaveBeenCalledWith({ behavior: 'smooth' });
 
+    cleanup();
+  });
+
+  it.each(['es', 'en', 'pt-br'])('links Space People to its site in %s', (language) => {
+    const { container, cleanup } = renderCasosEstudio(language);
+    const card = container.querySelector('[data-case="spacepeople"]');
+
+    expect(card.querySelector('h3').textContent).toBe('Space People Counter');
+    const link = card.querySelector('.caso-card__links a');
+    expect(link.getAttribute('href')).toBe('https://spacepeople.elelier.com/');
+    expect(link.getAttribute('target')).toBe('_blank');
+    expect(link.getAttribute('rel')).toBe('noopener noreferrer');
+
+    cleanup();
+  });
+
+  it('«Quiero algo así» announces the project to Contacto and scrolls to the form', () => {
+    const contacto = document.createElement('section');
+    contacto.id = 'contacto';
+    document.body.appendChild(contacto);
+    const received = [];
+    const listener = (event) => received.push(event.detail);
+    window.addEventListener('elelier:contact-project', listener);
+    const { container, cleanup } = renderCasosEstudio('es');
+
+    const buttons = Array.from(container.querySelectorAll('.caso-card__link--contact'));
+    expect(buttons).toHaveLength(6);
+    expect(buttons.every((button) => button.textContent === 'Quiero algo así')).toBe(true);
+
+    act(() => container.querySelector('[data-case="seva"] .caso-card__link--contact').click());
+    act(() => container.querySelector('.casos-estudio__cta').click());
+
+    expect(received).toEqual([{ id: 'seva', name: 'SeVa' }, null]);
+    expect(window.HTMLElement.prototype.scrollIntoView).toHaveBeenCalledTimes(2);
+
+    window.removeEventListener('elelier:contact-project', listener);
     cleanup();
   });
 });
