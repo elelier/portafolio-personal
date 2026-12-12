@@ -7,6 +7,7 @@ import { useLanguage } from '../contexts/LanguageContext';
 import { usePrefersReducedMotion } from './utils/generalUtils';
 import { getCvRoute } from '../config/cvRoutes';
 import { ContactSecurityError, useContactSubmit } from './utils/useContactSubmit';
+import { CONTACT_PROJECT_EVENT } from './utils/contactProject';
 import perfilImg from '../assets/images/profile-picture-elier2.png';
 import '../styles/components/Contacto.css';
 
@@ -44,7 +45,9 @@ const texts = {
     linkedin: 'LinkedIn',
     github: 'GitHub',
     autoInsuranceCta: '¿Buscas seguro de auto? Cotiza con Chubb →',
-    quotePrefill: 'Hola, me gustaría solicitar una cotización.'
+    quotePrefill: 'Hola, me gustaría solicitar una cotización.',
+    projectLabel: 'Me escribes sobre',
+    projectClear: 'Quitar proyecto'
   },
   en: {
     eyebrow: 'Let’s talk',
@@ -74,7 +77,9 @@ const texts = {
     linkedin: 'LinkedIn',
     github: 'GitHub',
     autoInsuranceCta: 'Looking for auto insurance? Get a quote with Chubb →',
-    quotePrefill: 'Hi, I would like to request a quote.'
+    quotePrefill: 'Hi, I would like to request a quote.',
+    projectLabel: 'Writing about',
+    projectClear: 'Remove project'
   },
   'pt-br': {
     eyebrow: 'Vamos conversar',
@@ -103,7 +108,9 @@ const texts = {
     linkedin: 'LinkedIn',
     github: 'GitHub',
     autoInsuranceCta: 'Procura seguro de carro no México? Faça uma cotação com a Chubb →',
-    quotePrefill: 'Olá, gostaria de solicitar uma cotação.'
+    quotePrefill: 'Olá, gostaria de solicitar uma cotação.',
+    projectLabel: 'Sobre o projeto',
+    projectClear: 'Remover projeto'
   }
 };
 
@@ -120,6 +127,14 @@ function Contacto({ style }) {
   const [message, setMessage] = useState('');
   const [feedback, setFeedback] = useState({ type: '', message: '' });
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [project, setProject] = useState(null);
+
+  // Las tarjetas de Casos reales avisan desde qué proyecto llega el visitante (#103).
+  useEffect(() => {
+    const onProject = (event) => setProject(event.detail || null);
+    window.addEventListener(CONTACT_PROJECT_EVENT, onProject);
+    return () => window.removeEventListener(CONTACT_PROJECT_EVENT, onProject);
+  }, []);
 
   useEffect(() => {
     const params = new URLSearchParams(location.search);
@@ -147,7 +162,8 @@ function Contacto({ style }) {
         name,
         mail,
         message,
-        website: event.currentTarget.elements.namedItem('website')?.value || ''
+        website: event.currentTarget.elements.namedItem('website')?.value || '',
+        project: project?.id || ''
       });
       setFeedback({
         type: status === 'partial' ? 'warning' : 'success',
@@ -156,6 +172,7 @@ function Contacto({ style }) {
       setName('');
       setMail('');
       setMessage('');
+      setProject(null);
     } catch (error) {
       setFeedback({ type: 'error', message: error instanceof ContactSecurityError ? t.securityError : t.errorMessage });
     } finally {
@@ -244,6 +261,15 @@ function Contacto({ style }) {
               <h3>{t.formTitle}</h3>
               <p>{t.microcopy}</p>
             </div>
+
+            {project && (
+              <p className="contacto-project">
+                <span>{t.projectLabel}: <strong>{project.name}</strong></span>
+                <button type="button" className="contacto-project__clear" onClick={() => setProject(null)} aria-label={`${t.projectClear}: ${project.name}`}>
+                  ×
+                </button>
+              </p>
+            )}
 
             <div className="contacto-field">
               <label htmlFor="contact-name">{t.nameLabel}</label>

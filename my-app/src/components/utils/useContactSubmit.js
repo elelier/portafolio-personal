@@ -20,7 +20,7 @@ function newContactSubmissionId() {
   return [hex.slice(0, 8), hex.slice(8, 12), hex.slice(12, 16), hex.slice(16, 20), hex.slice(20)].join('-');
 }
 
-// origin ('servicios' | 'contacto') solo alimenta la señal de Core DB; no cambia la hoja ni los correos.
+// origin ('servicios' | 'contacto'), budget y project solo alimentan la señal de Core DB; no cambian la hoja ni los correos.
 export function useContactSubmit(language, origin) {
   // Sin la bandera google el formulario no envía nada: muestra el error con WhatsApp y correo.
   const useGoogleContact = process.env.REACT_APP_CONTACT_PROVIDER === 'google';
@@ -63,7 +63,7 @@ export function useContactSubmit(language, origin) {
   }, [useGoogleContact, turnstileSiteKey]);
 
   // Resuelve 'sent' o 'partial' (guardado, pero falló un correo). Lanza ContactSecurityError o Error.
-  const submitContact = useCallback(async ({ name, mail, message, website = '', budget = '' }) => {
+  const submitContact = useCallback(async ({ name, mail, message, website = '', budget = '', project = '' }) => {
     if (!useGoogleContact) {
       throw new Error('Contact provider not configured');
     }
@@ -78,6 +78,7 @@ export function useContactSubmit(language, origin) {
       pendingContactRef.current = { fingerprint, submissionId };
       const body = { name, mail, message, submissionId, website, turnstileToken, language, origin };
       if (budget) body.budget = budget;
+      if (project) body.project = project;
       const response = await fetch(GOOGLE_CONTACT_ENDPOINT, {
         method: 'POST',
         headers: {

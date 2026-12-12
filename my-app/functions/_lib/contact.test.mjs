@@ -180,3 +180,28 @@ test('legacy anon JWT keys also go as Bearer', async () => {
   assert.equal(headers.apikey, 'eyJhbGciOi.legacy.anon');
   assert.equal(headers.authorization, 'Bearer eyJhbGciOi.legacy.anon');
 });
+
+test('contact from a project card adds data.project and changes nothing else in the signal', async () => {
+  const f = coreStub({ ...accepted, duplicate: false });
+  const response = await handleContact(makeRequest({ ...data, origin: 'contacto', project: 'mirancho' }), core, f.fetch);
+  assert.equal(response.status, 201);
+  assert.deepEqual(await response.json(), { ok: true, submissionId: data.submissionId, notificationStatus: 'sent' });
+  const { payload } = JSON.parse(f.calls.find((c) => c.url.includes('supabase.co')).options.body);
+  assert.deepEqual(payload, {
+    space_key: 'elelier', app_key: 'elelier-web', kind: 'lead', title: 'Nuevo contacto desde Contacto',
+    summary: data.message, priority: 'medium', route: '/#contacto', action_label: 'Formulario de contacto',
+    person: { full_name: data.name, email: data.mail, preferred_channel: 'email' },
+    data: { submission_id: data.submissionId, origin: 'contacto', language: 'es', project: 'mirancho', sheet: 'contact_v2' }
+  });
+  const appsScriptBody = JSON.parse(f.calls[1].options.body);
+  assert.equal('project' in appsScriptBody, false);
+});
+
+test('unknown project values are ignored and never block the contact', async () => {
+  for (const project of ['admin', 'MiRancho', 42, { x: 1 }, 'x'.repeat(200)]) {
+    const f = coreStub({ ...accepted, duplicate: false });
+    assert.equal((await handleContact(makeRequest({ ...data, origin: 'contacto', project }), core, f.fetch)).status, 201);
+    const { payload } = JSON.parse(f.calls.find((c) => c.url.includes('supabase.co')).options.body);
+    assert.equal('project' in payload.data, false);
+  }
+});

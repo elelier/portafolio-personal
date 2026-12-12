@@ -520,3 +520,38 @@
     padding-inline: 16px;
   }
 }
+
+/* Proyecto elegido desde una tarjeta de Casos reales (#103) */
+.contacto-project {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: 8px;
+  margin: 0;
+  padding: 4px 6px 4px 14px;
+  border: 1px solid var(--color-accent);
+  border-radius: var(--ui-radius-pill);
+  color: var(--color-text);
+  font-size: 0.9rem;
+}
+
+.contacto-project__clear {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--color-secondary);
+  font: inherit;
+  font-size: 1.1rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.contacto-project__clear:hover,
+.contacto-project__clear:focus-visible {
+  background: rgba(127, 127, 127, 0.14);
+  color: var(--color-text);
+}

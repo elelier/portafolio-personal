@@ -19,9 +19,9 @@ Payload (contrato `submit_signal`, campos en la raíz):
 | `summary` | El mensaje (≤ 500 caracteres) |
 | `route` / `action_label` | `/servicios` + `Cuéntame tu idea`, o `/#contacto` + `Formulario de contacto` |
 | `person` | `full_name`, `email`, `preferred_channel: email` |
-| `data` | `submission_id`, `origin` (`servicios`·`contacto`·`unknown`), `language`, `budget` (solo Servicios), `sheet: contact_v2` |
+| `data` | `submission_id`, `origin` (`servicios`·`contacto`·`unknown`), `language`, `budget` (solo Servicios), `project` (solo si el visitante llegó con «Quiero algo así» desde una tarjeta de Casos reales), `sheet: contact_v2` |
 
-El frontend manda `origin` y, en Servicios, `budget`. La Function los acepta como opcionales, los valida contra una lista y **no** los reenvía a Apps Script: la hoja y los correos no cambian.
+El frontend manda `origin`, en Servicios `budget` y, desde una tarjeta de Casos reales, `project` (lista cerrada: `mirancho`, `seva`, `monterreyrespira`, `spacepeople`, `arqidia`, `oneclictrip`; otro valor se ignora). La Function los acepta como opcionales, los valida contra una lista y **no** los reenvía a Apps Script: la hoja y los correos no cambian.
 
 Para cuadrar Core DB contra la hoja: `signals.data->>'submission_id'` = `contact_v2.submission_id`.
 
@@ -49,3 +49,13 @@ Apagar: `CORE_SIGNALS_ENABLED` distinto de `true` y redesplegar.
 ## Límite conocido
 
 Si Apps Script guarda pero su respuesta se pierde (timeout de 20 s), el visitante ve error, su reintento llega como duplicado y no hay señal. Es un subconteo raro, no un duplicado; se detecta cuadrando por `submission_id`.
+
+## Clics por proyecto (#103)
+
+Casos reales manda `project_click` al `dataLayer` con `project`, `link_type` (`site`, `article` o `contact`) y `language`. Sin datos personales. Para verlo en GA4 hay que crearlo en GTM (`GTM-5KBGG57T`):
+
+1. Variables › Nueva › Variable de capa de datos: `project`, `link_type` y `language` (si `language` ya existe, reusarla).
+2. Activadores › Nuevo › Evento personalizado, nombre `project_click`.
+3. Etiquetas › Nueva › Google Analytics: evento GA4, ID `G-J0EFBPH9P1`, nombre `project_click`, parámetros `project`, `link_type`, `language` con las variables del paso 1. Activador del paso 2.
+4. Vista previa de GTM en el preview de la rama, un clic en una tarjeta y revisar en GA4 › DebugView. Publicar el contenedor.
+5. En GA4 › Definiciones personalizadas, registrar `project` y `link_type` como dimensiones del evento para poder filtrarlas en los informes.

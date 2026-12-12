@@ -61,6 +61,9 @@ export function getExample(id) {
 
 export const SERVICE_IDS = ['landing', 'web', 'automation', 'chatbot', 'app'];
 
+// Servicio de arranque (#103): el más fácil de decir que sí; se marca en el índice y en su fila.
+export const STARTER_SERVICE_ID = 'landing';
+
 const COPY = {
   es: {
     seo: SERVICES_SEO['es'],
@@ -73,6 +76,8 @@ const COPY = {
     pricesTitle: 'Lo que hago y cuánto cuesta',
     pricesIntro: 'Precios de entrada, sin IVA. Antes de empezar te paso por escrito el alcance y el precio final.',
     fromLabel: 'Desde',
+    starterLabel: 'Para empezar',
+    starterNote: 'El más rápido para tener algo funcionando.',
     timeLabel: 'Tiempo',
     forLabel: 'Para quién',
     includesLabel: 'Incluye',
@@ -178,6 +183,8 @@ const COPY = {
     pricesTitle: 'What I do and what it costs',
     pricesIntro: 'Starting prices, before tax. Before we start I send you the scope and the final price in writing.',
     fromLabel: 'From',
+    starterLabel: 'Start here',
+    starterNote: 'The fastest way to get something live.',
     timeLabel: 'Time',
     forLabel: 'For',
     includesLabel: 'Includes',
@@ -283,6 +290,8 @@ const COPY = {
     pricesTitle: 'O que eu faço e quanto custa',
     pricesIntro: 'Preços de entrada. Antes de começar, envio por escrito o escopo e o valor final.',
     fromLabel: 'A partir de',
+    starterLabel: 'Para começar',
+    starterNote: 'O jeito mais rápido de ter algo funcionando.',
     timeLabel: 'Prazo',
     forLabel: 'Para quem',
     includesLabel: 'Inclui',

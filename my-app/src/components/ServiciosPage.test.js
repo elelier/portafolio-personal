@@ -52,6 +52,23 @@ describe('ServiciosPage', () => {
     cleanup();
   });
 
+  it.each([
+    ['/servicios/', 'Para empezar', '$8,000 MXN'],
+    ['/en/servicios/', 'Start here', '$8,000 MXN'],
+    ['/pt-br/servicios/', 'Para começar', 'R$ 2.000'],
+  ])('marca la landing como servicio de arranque con su precio en %s', (path, label, price) => {
+    const { container, cleanup } = render(<ServiciosPage />, path);
+    const starter = container.querySelectorAll('.svc-row--starter');
+    expect(starter).toHaveLength(1);
+    expect(starter[0].id).toBe('servicio-landing');
+    expect(starter[0].querySelector('.svc-starter-badge').textContent).toBe(label);
+    expect(starter[0].querySelector('.svc-row__price strong').textContent).toBe(price);
+    const indexLink = container.querySelector('.svc-index__starter');
+    expect(indexLink.getAttribute('href')).toBe('#servicio-landing');
+    expect(indexLink.textContent).toContain(label);
+    cleanup();
+  });
+
   it('pide nombre, correo y objetivo antes de enviar', () => {
     const fetchMock = jest.fn();
     global.fetch = fetchMock;
