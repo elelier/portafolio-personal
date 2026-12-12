@@ -52,10 +52,15 @@ const ORIGINS = {
   contacto: { route: '/#contacto', actionLabel: 'Formulario de contacto' }
 };
 
+// Proyecto de la tarjeta de Casos reales desde la que se abrió el contacto (#103). Lista cerrada:
+// cualquier otro valor se ignora en silencio.
+export const PROJECTS = ['mirancho', 'seva', 'monterreyrespira', 'spacepeople', 'arqidia', 'oneclictrip'];
+
 function signalContext(input) {
   const origin = Object.hasOwn(ORIGINS, input.origin) ? input.origin : null;
   const budget = typeof input.budget === 'string' && input.budget.trim() && input.budget.trim().length <= 80 ? input.budget.trim() : null;
-  return { origin, budget };
+  const project = PROJECTS.includes(input.project) ? input.project : null;
+  return { origin, budget, project };
 }
 
 // Fase 2 de elelier-core-db#40: una señal por contacto nuevo. Solo se llama cuando Apps Script
@@ -85,6 +90,7 @@ export function buildCoreSignal(payload, context) {
       origin: context.origin || 'unknown',
       language: payload.language,
       ...(context.budget ? { budget: context.budget } : {}),
+      ...(context.project ? { project: context.project } : {}),
       sheet: 'contact_v2'
     }
   };
