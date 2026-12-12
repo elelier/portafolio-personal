@@ -239,6 +239,27 @@ describe('CasosEstudio', () => {
     cleanup();
   });
 
+  it('measures project clicks without personal data', () => {
+    window.dataLayer = [];
+    const { container, cleanup } = renderCasosEstudio('es');
+    const card = container.querySelector('[data-case="mirancho"]');
+    const [siteLink, articleLink] = Array.from(card.querySelectorAll('.caso-card__links a'));
+    [siteLink, articleLink].forEach((link) => link.addEventListener('click', (event) => event.preventDefault()));
+
+    act(() => siteLink.click());
+    act(() => articleLink.click());
+    act(() => card.querySelector('.caso-card__link--contact').click());
+
+    expect(window.dataLayer).toEqual([
+      { event: 'project_click', project: 'mirancho', link_type: 'site', language: 'es' },
+      { event: 'project_click', project: 'mirancho', link_type: 'article', language: 'es' },
+      { event: 'project_click', project: 'mirancho', link_type: 'contact', language: 'es' }
+    ]);
+
+    cleanup();
+    delete window.dataLayer;
+  });
+
   it('«Quiero algo así» announces the project to Contacto and scrolls to the form', () => {
     const contacto = document.createElement('section');
     contacto.id = 'contacto';

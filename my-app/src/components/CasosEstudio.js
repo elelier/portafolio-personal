@@ -9,6 +9,7 @@ import miRanchoPreview from '../assets/images/casos-mirancho-preview.jpg';
 import sevaPreview from '../assets/images/casos-seva-preview.jpg';
 import mtyRespiraPreview from '../assets/images/casos-mtyrespira-preview.jpg';
 import spacePeoplePreview from '../assets/images/casos-spacepeople-preview.jpg';
+import { trackEvent } from './utils/trackEvent';
 import { requestContactAbout } from './utils/contactProject';
 
 const MIRANCHO_URL = 'https://mirancho.elelier.com/';
@@ -331,9 +332,13 @@ function CasosEstudio({ style }) {
   const t = content[language] || content.es;
   const gridRef = useRef(null);
 
+  // Clics por proyecto (#103 · #65): sin datos personales, solo proyecto, tipo de enlace e idioma.
+  const trackProject = (project, linkType) => trackEvent('project_click', { project, link_type: linkType, language });
+
   const scrollToContacto = () => requestContactAbout(null);
 
   const contactAbout = (caseStudy) => {
+    trackProject(caseStudy.id, 'contact');
     requestContactAbout({ id: caseStudy.id, name: caseStudy.title });
   };
 
@@ -376,6 +381,7 @@ function CasosEstudio({ style }) {
                   target="_blank"
                   rel="noopener noreferrer"
                   className="caso-card__link"
+                  onClick={() => trackProject(caseStudy.id, 'site')}
                 >
                   {caseStudy.linkText}
                 </a>
@@ -383,6 +389,7 @@ function CasosEstudio({ style }) {
                   <a
                     href={blogPath(language, caseStudy.articleSlug)}
                     className="caso-card__link caso-card__link--article"
+                    onClick={() => trackProject(caseStudy.id, 'article')}
                   >
                     {caseStudy.articleText}
                   </a>
