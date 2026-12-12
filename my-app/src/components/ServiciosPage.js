@@ -6,6 +6,7 @@ import { blogPath } from '../data/blogPosts';
 import { OG_LOCALES } from '../i18n/locales';
 import {
   SERVICE_IDS,
+  STARTER_SERVICE_ID,
   formatPrice,
   getExample,
   getServicesCopy,
@@ -23,16 +24,19 @@ function ServiceRow({ id, index, language, t }) {
   const service = t.services[id];
   const example = service.example ? getExample(service.example) : null;
   const titleId = `servicio-${id}`;
+  const isStarter = id === STARTER_SERVICE_ID;
 
   return (
-    <article id={`servicio-${id}`} className={`svc-row${example ? '' : ' svc-row--no-media'}`} aria-labelledby={`${titleId}-title`}>
+    <article id={`servicio-${id}`} className={`svc-row${example ? '' : ' svc-row--no-media'}${isStarter ? ' svc-row--starter' : ''}`} aria-labelledby={`${titleId}-title`}>
       <div className="svc-row__head">
         <span className="svc-row__index" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+        {isStarter && <p className="svc-starter-badge">{t.starterLabel}</p>}
         <h3 id={`${titleId}-title`}>{service.title}</h3>
         <p className="svc-row__price">
           <span>{t.fromLabel}</span> <strong>{formatPrice(id, language)}</strong>
         </p>
         <p className="svc-row__time">{service.time}</p>
+        {isStarter && <p className="svc-row__starter-note">{t.starterNote}</p>}
       </div>
       <div className="svc-row__body">
         <p className="svc-row__story">{service.story}</p>
@@ -228,8 +232,11 @@ function ServiciosPage() {
         <ul className="svc-index" aria-label={t.pricesTitle}>
           {SERVICE_IDS.map((id) => (
             <li key={id}>
-              <a href={`#servicio-${id}`}>
-                <span>{t.services[id].title}</span>
+              <a href={`#servicio-${id}`} className={id === STARTER_SERVICE_ID ? 'svc-index__starter' : undefined}>
+                <span>
+                  {t.services[id].title}
+                  {id === STARTER_SERVICE_ID && <em className="svc-starter-badge">{t.starterLabel}</em>}
+                </span>
                 <strong>{formatPrice(id, language)}</strong>
               </a>
             </li>
