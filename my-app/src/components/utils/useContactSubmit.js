@@ -2,6 +2,7 @@
 // Único canal: /api/contact (Pages Function con Turnstile → Google Apps Script → Leads/contact_v2).
 // El envío directo a BuildShip se retiró en dic 2026: no tenía verificación antibots y era la puerta del spam.
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { trackStoredContactLead } from './contactAnalytics';
 
 export const GOOGLE_CONTACT_ENDPOINT = '/api/contact';
 export const CONTACT_MESSAGE_MAX = 500;
@@ -98,6 +99,8 @@ export function useContactSubmit(language, origin) {
         throw new Error('Invalid contact receipt');
       }
       pendingContactRef.current = null;
+      // Una sola vez por recibo: el submissionId ya se descartó arriba.
+      trackStoredContactLead(expectedNotification, origin, language);
       return expectedNotification;
     } finally {
       setTurnstileToken('');
