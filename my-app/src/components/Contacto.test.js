@@ -189,6 +189,21 @@ describe('Contacto', () => {
     cleanup();
   });
 
+  it('tracks WhatsApp and email clicks as contact_click, never as a lead', () => {
+    window.dataLayer = [];
+    const { container, cleanup } = renderContacto('pt-br');
+    container.querySelector('a.contacto-whatsapp').addEventListener('click', (e) => e.preventDefault());
+    container.querySelector('a.contacto-whatsapp').click();
+    const mail = container.querySelector('a[href^="mailto:"]');
+    mail.addEventListener('click', (e) => e.preventDefault());
+    mail.click();
+    expect(window.dataLayer).toEqual([
+      { event: 'contact_click', method: 'whatsapp', placement: 'contact_primary', language: 'pt-br' },
+      { event: 'contact_click', method: 'email', placement: 'contact_secondary', language: 'pt-br' }
+    ]);
+    cleanup();
+  });
+
   it('uses accessible labels and expected required fields', () => {
     const { container, cleanup } = renderContacto('es');
     const name = getFieldByLabel(container, 'Tu nombre');
@@ -390,6 +405,82 @@ describe('Contacto on Google Preview', () => {
     await act(async () => {});
     expect(container.querySelector('[aria-live="polite"]').textContent).toContain('No pude enviar tu mensaje');
     expect(getFieldByLabel(container, 'Tu nombre').value).toBe('Ana');
+    cleanup();
+  });
+
+  const leadEvents = () => (window.dataLayer || []).filter((entry) => entry && entry.event === 'generate_lead');
+
+  it('pushes one generate_lead without personal data after a valid 201 receipt', async () => {
+    window.dataLayer = [];
+    global.fetch.mockImplementation(async (_url, request) => {
+      const body = JSON.parse(request.body);
+      return { ok: true, status: 201, json: async () => ({ ok: true, submissionId: body.submissionId, notificationStatus: 'sent' }) };
+    });
+    const { container, cleanup } = renderContacto('es');
+    fillGoogleContact(container);
+    approveCaptcha();
+    submitForm(container);
+    await act(async () => {});
+    expect(leadEvents()).toEqual([
+      { event: 'generate_lead', method: 'form', form_id: 'contacto', notification_status: 'sent', language: 'es' }
+    ]);
+    const serialized = JSON.stringify(window.dataLayer);
+    ['Ana', 'ana@example.com', 'Necesito ayuda', 'qa-turnstile-token', 'ba1b535e'].forEach((value) => {
+      expect(serialized).not.toContain(value);
+    });
+    cleanup();
+  });
+
+  it('marks a 202 receipt as a partial lead', async () => {
+    window.dataLayer = [];
+    global.fetch.mockImplementation(async (_url, request) => {
+      const body = JSON.parse(request.body);
+      return { ok: true, status: 202, json: async () => ({ ok: true, submissionId: body.submissionId, notificationStatus: 'partial' }) };
+    });
+    const { container, cleanup } = renderContacto('en');
+    setFieldValue(container.querySelector('input[name="name"]'), 'Ana');
+    setFieldValue(container.querySelector('input[name="mail"]'), 'ana@example.com');
+    setFieldValue(container.querySelector('textarea'), 'Need help with a process.');
+    approveCaptcha();
+    submitForm(container);
+    await act(async () => {});
+    expect(leadEvents()).toEqual([
+      { event: 'generate_lead', method: 'form', form_id: 'contacto', notification_status: 'partial', language: 'en' }
+    ]);
+    cleanup();
+  });
+
+  it('never pushes generate_lead for invalid receipts or HTTP errors', async () => {
+    window.dataLayer = [];
+    global.fetch.mockResolvedValueOnce({ ok: true, status: 201, json: async () => ({ ok: false }) });
+    const { container, cleanup } = renderContacto('es');
+    fillGoogleContact(container);
+    approveCaptcha();
+    submitForm(container);
+    await act(async () => {});
+    global.fetch.mockResolvedValueOnce({ ok: false, status: 500, json: async () => ({}) });
+    act(() => window.turnstile.render.mock.calls[0][1].callback('qa-turnstile-token-2'));
+    submitForm(container);
+    await act(async () => {});
+    expect(leadEvents()).toHaveLength(0);
+    cleanup();
+  });
+
+  it('keeps the success message even if analytics throws', async () => {
+    const throwingLayer = [];
+    throwingLayer.push = () => { throw new Error('blocked'); };
+    window.dataLayer = throwingLayer;
+    global.fetch.mockImplementation(async (_url, request) => {
+      const body = JSON.parse(request.body);
+      return { ok: true, status: 201, json: async () => ({ ok: true, submissionId: body.submissionId, notificationStatus: 'sent' }) };
+    });
+    const { container, cleanup } = renderContacto('es');
+    fillGoogleContact(container);
+    approveCaptcha();
+    submitForm(container);
+    await act(async () => {});
+    expect(container.querySelector('[aria-live="polite"]').textContent).toContain('Gracias, ya recibí tu mensaje');
+    window.dataLayer = [];
     cleanup();
   });
 

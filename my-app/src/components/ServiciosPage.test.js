@@ -72,6 +72,7 @@ describe('ServiciosPage', () => {
   it('pide nombre, correo y objetivo antes de enviar', () => {
     const fetchMock = jest.fn();
     global.fetch = fetchMock;
+    window.dataLayer = [];
     const { container, cleanup } = render(<ServiciosPage />, '/servicios/');
     const form = container.querySelector('.svc-form');
     act(() => {
@@ -145,6 +146,10 @@ describe('IdeaForm por correo', () => {
     expect(body.message).toContain('Presupuesto aproximado: No sé todavía');
     expect(body.message.length).toBeLessThanOrEqual(500);
     expect(container.querySelector('[role="status"]').textContent).toContain('ya me llegó tu idea');
+    expect(window.dataLayer.filter((e) => e.event === 'generate_lead')).toEqual([
+      { event: 'generate_lead', method: 'form', form_id: 'servicios', notification_status: 'sent', language: 'es' }
+    ]);
+    expect(window.dataLayer.map((e) => e.event)).toContain('idea_form_submit');
     cleanup();
   });
 

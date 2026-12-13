@@ -8,6 +8,7 @@ import { usePrefersReducedMotion } from './utils/generalUtils';
 import { getCvRoute } from '../config/cvRoutes';
 import { ContactSecurityError, useContactSubmit } from './utils/useContactSubmit';
 import { CONTACT_PROJECT_EVENT } from './utils/contactProject';
+import { trackDirectContactClick } from './utils/contactAnalytics';
 import perfilImg from '../assets/images/profile-picture-elier2.png';
 import '../styles/components/Contacto.css';
 
@@ -210,7 +211,8 @@ function Contacto({ style }) {
               <img src={perfilImg} alt="Elier Loya" className="contacto-imagen" />
               <div>
                 <p className="contacto-route-label">{t.directLabel}</p>
-                <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className="contacto-whatsapp">
+                <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className="contacto-whatsapp"
+                  onClick={() => trackDirectContactClick('whatsapp', 'contact_primary', language)}>
                   <i className="fab fa-whatsapp" aria-hidden="true"></i>
                   <span>{t.whatsappButton}</span>
                 </a>
@@ -222,7 +224,8 @@ function Contacto({ style }) {
               <h3>{t.findMeTitle}</h3>
               <ul>
                 <li>
-                  <a href={`mailto:${EMAIL}`}>
+                  <a href={`mailto:${EMAIL}`}
+                    onClick={() => trackDirectContactClick('email', 'contact_secondary', language)}>
                     <i className="fas fa-envelope" aria-hidden="true"></i>
                     <span>{EMAIL}</span>
                   </a>
@@ -338,10 +341,12 @@ function Contacto({ style }) {
                   <p>{feedback.message}</p>
                   {(feedback.type === 'error' || feedback.type === 'warning') && (
                     <div className="contacto-feedback-links">
-                      <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer">
+                      <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer"
+                        onClick={() => trackDirectContactClick('whatsapp', 'contact_fallback', language)}>
                         WhatsApp
                       </a>
-                      <a href={`mailto:${EMAIL}`}>{EMAIL}</a>
+                      <a href={`mailto:${EMAIL}`}
+                        onClick={() => trackDirectContactClick('email', 'contact_fallback', language)}>{EMAIL}</a>
                     </div>
                   )}
                 </>
