@@ -52,6 +52,35 @@ describe('ServiciosPage', () => {
     cleanup();
   });
 
+  it('resuelve un enlace profundo al ancla del caso tras cargar la página diferida', () => {
+    const originalScroll = HTMLElement.prototype.scrollIntoView;
+    HTMLElement.prototype.scrollIntoView = jest.fn();
+    const { container, cleanup } = render(<ServiciosPage />, '/servicios/#caso-seva');
+    expect(container.querySelector('#caso-seva')).not.toBeNull();
+    expect(HTMLElement.prototype.scrollIntoView).toHaveBeenCalled();
+    cleanup();
+    if (originalScroll) HTMLElement.prototype.scrollIntoView = originalScroll;
+    else delete HTMLElement.prototype.scrollIntoView;
+  });
+
+  it.each([
+    ['/servicios/', 'Organizar una venta de mudanza', 'Un catálogo privado para llevar preguntas y apartados sin perder de vista cada artículo.', '/blog/vender-mis-cosas-con-mi-propia-app/'],
+    ['/en/servicios/', 'Organizing a moving sale', 'A private catalog to track questions and holds without losing sight of each item.', '/en/blog/vender-mis-cosas-con-mi-propia-app/'],
+    ['/pt-br/servicios/', 'Organizar uma venda de mudança', 'Um catálogo privado para acompanhar perguntas e reservas sem perder nenhum objeto de vista.', '/pt-br/blog/vender-mis-cosas-con-mi-propia-app/'],
+  ])('enlaza el caso real de SeVa después del proceso en %s', (path, title, description, href) => {
+    const { container, cleanup } = render(<ServiciosPage />, path);
+    const card = container.querySelector('#caso-seva');
+    expect(card).not.toBeNull();
+    expect(card.querySelector('h2').textContent).toBe(title);
+    expect(card.textContent).toContain(description);
+    expect(card.querySelector('img').getAttribute('src')).toBe('/images/blog/seva/portada.webp');
+    expect(card.querySelector('img').getAttribute('alt')).toBeTruthy();
+    expect(card.querySelector('a').getAttribute('href')).toBe(href);
+    expect(card.querySelector('a').hasAttribute('target')).toBe(false);
+    expect(card.compareDocumentPosition(container.querySelector('#cuentame')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    cleanup();
+  });
+
   it.each([
     ['/servicios/', 'Para empezar', '$8,000 MXN'],
     ['/en/servicios/', 'Start here', '$8,000 MXN'],

@@ -246,6 +246,61 @@
   line-height: 1.6;
 }
 
+.svc-case-study {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  gap: clamp(20px, 3vw, 32px);
+  align-items: center;
+  max-width: 760px;
+  padding: clamp(24px, 4vw, 36px);
+  border: 1px solid var(--blog-line);
+  border-radius: var(--blog-radius);
+  background: var(--blog-surface);
+  box-shadow: var(--ui-card-shadow);
+  scroll-margin-top: 96px;
+}
+
+.svc-case-study__image {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border: 1px solid var(--blog-line);
+  border-radius: 10px;
+}
+
+.svc-case-study__copy {
+  min-width: 0;
+}
+
+.svc-case-study .blog-eyebrow {
+  margin: 0 0 8px;
+}
+
+.svc-case-study h2 {
+  margin-bottom: 10px;
+}
+
+.svc-case-study > p:not(.blog-eyebrow) {
+  max-width: 62ch;
+  margin: 0 0 18px;
+  color: var(--blog-muted);
+  line-height: 1.6;
+}
+
+.svc-case-study__link {
+  color: var(--blog-accent);
+  font-weight: 800;
+  text-underline-offset: 4px;
+}
+
+@media (max-width: 560px) {
+  .svc-case-study {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 .svc-contact {
   display: grid;
   grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
