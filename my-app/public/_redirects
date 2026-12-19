@@ -18,8 +18,9 @@
 # Dynamic/private SPA routes
 /proyecto/:token /index.html 200
 /proyecto/:token/ /index.html 200
-/cotizacion/:id /index.html 200
-/cotizacion/:id/ /index.html 200
+# Pages canonicalizes /index.html to / and loses the quotation ID.
+/cotizacion/:id / 200
+/cotizacion/:id/ / 200
 /mockup/:id /index.html 200
 /mockup/:id/ /index.html 200
 
