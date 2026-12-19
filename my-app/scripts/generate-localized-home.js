@@ -13,7 +13,7 @@ const socialImage = origin + '/images/social/elier-loya-og-2026-v2.jpg';
 const heroContent = require('../src/i18n/homeHero.json');
 const manifest = path.join(outputDir, 'asset-manifest.json');
 const portrait = fs.existsSync(manifest)
-  ? JSON.parse(fs.readFileSync(manifest, 'utf8')).files['static/media/profile-picture-elier2.png']
+  ? JSON.parse(fs.readFileSync(manifest, 'utf8')).files['static/media/home-portrait.webp']
   : null;
 
 const localized = {

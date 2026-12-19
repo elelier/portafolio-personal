@@ -5,7 +5,7 @@ import { servicesPath } from '../data/servicesCatalog';
 import { ThemeContext } from '../contexts/ThemeContext';
 import { usePrefersReducedMotion, scrollIntoViewWithMotionPreference } from './utils/generalUtils';
 import heroContent from '../i18n/homeHero.json';
-import heroPortrait from '../assets/images/profile-picture-elier2.png';
+import heroPortrait from '../assets/images/home-portrait.webp';
 import '../styles/components/HeroBanner.css';
 
 const DynamicHeroBanner = ({ style }) => {

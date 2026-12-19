@@ -19,7 +19,7 @@ describe('trilingual public routes and initial HTML', () => {
     try {
       fs.copyFileSync(path.resolve(__dirname, '../public/index.html'), path.join(dir, 'index.html'));
       fs.writeFileSync(path.join(dir, 'asset-manifest.json'), JSON.stringify({
-        files: { 'static/media/profile-picture-elier2.png': '/static/media/portrait.hash.png' }
+        files: { 'static/media/home-portrait.webp': '/static/media/portrait.hash.webp' }
       }));
       const processResult = spawnSync(process.execPath, [path.resolve(__dirname, '../scripts/generate-localized-home.js')], {
         env: { ...process.env, STATIC_ROUTE_BUILD_DIR: dir },
@@ -43,7 +43,7 @@ describe('trilingual public routes and initial HTML', () => {
       expect(document.querySelectorAll('h1')).toHaveLength(1);
       expect(document.querySelector('main .hero-layout h1.hero-title').textContent).toBe(hero.title);
       expect(document.querySelector('.hero-description').textContent).toBe(hero.description);
-      expect(document.querySelector('.hero-portrait').getAttribute('src')).toBe('/static/media/portrait.hash.png');
+      expect(document.querySelector('.hero-portrait').getAttribute('src')).toBe('/static/media/portrait.hash.webp');
       expect(document.querySelector('.hero-services-link').getAttribute('href')).toBe(HOME_PATHS[lang] + 'servicios/');
       expect(document.querySelectorAll('link[rel="canonical"]')).toHaveLength(1);
       expect(document.querySelectorAll('link[rel="alternate"][hreflang]')).toHaveLength(4);
