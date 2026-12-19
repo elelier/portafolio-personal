@@ -4,6 +4,7 @@ import { useLanguage } from '../contexts/LanguageContext';
 import { servicesPath } from '../data/servicesCatalog';
 import { ThemeContext } from '../contexts/ThemeContext';
 import { usePrefersReducedMotion, scrollIntoViewWithMotionPreference } from './utils/generalUtils';
+import heroContent from '../i18n/homeHero.json';
 import heroPortrait from '../assets/images/profile-picture-elier2.png';
 import '../styles/components/HeroBanner.css';
 
@@ -15,44 +16,8 @@ const DynamicHeroBanner = ({ style }) => {
   const { currentTheme } = useContext(ThemeContext);
   const prefersReducedMotion = usePrefersReducedMotion();
 
-  const heroContent = useMemo(() => ({
-    es: [
-      {
-        title: 'Transformo procesos complicados en soluciones que realmente funcionan.',
-        subtitle: 'Ex-COO de GoFarma y Digital Product Owner en CHUBB.',
-        description: 'Hago webs, apps, automatizaciones y chatbots con IA para negocios y equipos: de la idea a algo que funciona, con precio claro desde el inicio.',
-        servicesCta: 'Servicios y precios',
-        icon: '🧪',
-        cta: 'Conversemos',
-        secondaryCta: 'Ver trayectoria'
-      }
-    ],
-    en: [
-      {
-        title: 'I turn complex business processes into digital solutions that actually work',
-        subtitle: 'Ex-COO at GoFarma and Digital Product Owner at CHUBB.',
-        description: 'I build websites, apps, automation and AI chatbots for businesses and teams: from idea to something that works, with a clear price from day one.',
-        servicesCta: 'Services and pricing',
-        icon: '🧪',
-        cta: 'Let’s connect',
-        secondaryCta: 'View experience'
-      }
-    ],
-    'pt-br': [
-      {
-        title: 'Transformo processos complexos em soluções que realmente funcionam.',
-        subtitle: 'Ex-COO da GoFarma e Digital Product Owner na CHUBB.',
-        description: 'Faço sites, apps, automações e chatbots com IA para negócios e equipes: da ideia a algo que funciona, com preço claro desde o início.',
-        servicesCta: 'Serviços e preços',
-        icon: '🧪',
-        cta: 'Vamos conversar',
-        secondaryCta: 'Ver minha trajetória'
-      }
-    ]
-  }), []);
-
   const scrollHintText = useMemo(() => ({ es: 'Ver soluciones', en: 'See solutions', 'pt-br': 'Ver soluções' }), []);
-  const currentHeroContent = useMemo(() => heroContent[language], [heroContent, language]);
+  const currentHeroContent = useMemo(() => heroContent[language], [language]);
   const currentContent = currentHeroContent[currentIndex];
 
   useEffect(() => {
@@ -145,7 +110,7 @@ const DynamicHeroBanner = ({ style }) => {
 
         <div className="info-container">
           <span className="hero-eyebrow">
-            {language === 'es' ? 'Producto digital · Operaciones · IA aplicada' : language === 'pt-br' ? 'Produto digital · Operações · IA aplicada' : 'Digital product · Operations · Applied AI'}
+            {currentContent?.eyebrow}
           </span>
           <h1 className="hero-title shiny">{currentContent?.title}</h1>
           <p className="hero-subtitle">{currentContent?.subtitle}</p>

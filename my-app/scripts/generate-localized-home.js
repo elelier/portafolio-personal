@@ -10,14 +10,18 @@ const source = path.join(outputDir, 'index.html');
 const origin = 'https://elelier.com';
 const socialImage = origin + '/images/social/elier-loya-og-2026-v2.jpg';
 
+const heroContent = require('../src/i18n/homeHero.json');
+const manifest = path.join(outputDir, 'asset-manifest.json');
+const portrait = fs.existsSync(manifest)
+  ? JSON.parse(fs.readFileSync(manifest, 'utf8')).files['static/media/profile-picture-elier2.png']
+  : null;
+
 const localized = {
   es: {
     tag: 'es-MX',
     ogLocale: 'es_MX',
     title: 'Transformo procesos complicados en soluciones que realmente funcionan. | Elier Loya',
     description: 'Transformo procesos complicados en soluciones que realmente funcionan. Especialista en operaciones, producto digital e IA aplicada.',
-    headline: 'Transformo procesos complicados en soluciones que realmente funcionan.',
-    introduction: 'Combino operaciones, producto digital e inteligencia artificial aplicada para resolver retos reales de negocios.',
     sections: ['Productos digitales y sitios web', 'Automatización y mejora de procesos', 'Proyectos reales y trayectoria profesional'],
     contact: 'Contactar a Elier',
     mainLabel: 'Presentación del portafolio',
@@ -27,8 +31,6 @@ const localized = {
     ogLocale: 'en_US',
     title: 'I turn complex processes into solutions that actually work | Elier Loya',
     description: 'Digital product, operations, automation and applied AI. I turn complex business challenges into practical solutions.',
-    headline: 'I turn complex processes into solutions that actually work.',
-    introduction: 'I combine operations, digital product and applied AI to solve real business challenges.',
     sections: ['Digital products and websites', 'Automation and process improvement', 'Real projects and professional experience'],
     contact: 'Contact Elier',
     mainLabel: 'Portfolio introduction',
@@ -38,8 +40,6 @@ const localized = {
     ogLocale: 'pt_BR',
     title: 'Transformo processos complexos em soluções que realmente funcionam | Elier Loya',
     description: 'Produto digital, operações, automação e IA aplicada. Transformo desafios de negócios em soluções práticas.',
-    headline: 'Transformo processos complexos em soluções que realmente funcionam.',
-    introduction: 'Uno operações, produto digital e IA aplicada para resolver desafios reais dos negócios.',
     sections: ['Produtos digitais e sites', 'Automação e melhoria de processos', 'Projetos reais e trajetória profissional'],
     contact: 'Entre em contato com Elier',
     mainLabel: 'Apresentação do portfólio',
@@ -60,7 +60,8 @@ function setMeta(html, attribute, key, value) {
 }
 
 function generateLocaleHtml(sourceHtml, lang, info) {
-  const canonical = origin + ({ es: '/', en: '/en/', 'pt-br': '/pt-br/' })[lang];
+  const route = ({ es: '/', en: '/en/', 'pt-br': '/pt-br/' })[lang];
+  const canonical = origin + route;
   let html = sourceHtml.replace(/<html lang="[^"]*"/i, `<html lang="${info.tag}"`);
   html = html.replace(/<title>[^<]*<\/title>/i, `<title>${escapeHtml(info.title)}</title>`);
   html = setMeta(html, 'name', 'description', info.description);
@@ -84,11 +85,35 @@ function generateLocaleHtml(sourceHtml, lang, info) {
   );
   const alternateTags = homePaths.map((route, i) => `<link rel="alternate" hreflang="${localeHreflang[i]}" href="${origin + route}" data-rh="true">`).join('\n    ');
   html = html.replace('</head>', `    <link rel="canonical" href="${canonical}" data-rh="true">\n    ${alternateTags}\n    <link rel="alternate" hreflang="x-default" href="${origin}/" data-rh="true">\n</head>`);
+  // Match ThemeProvider before first paint, including the body padding reset.
+  html = html.replace('<body>', `<body class="dark-theme" data-theme="dark">
+    <script>try {
+      if (localStorage.getItem('theme') === 'light') {
+        document.body.classList.replace('dark-theme', 'light-theme');
+        document.body.dataset.theme = 'light';
+      }
+    } catch {}</script>`);
+  const [hero] = heroContent[lang];
   const preview = `<main lang="${info.tag}" aria-label="${escapeHtml(info.mainLabel)}">
-      <h1>${escapeHtml(info.headline)}</h1>
-      <p>${escapeHtml(info.introduction)}</p>
+      <div class="hero-banner">
+        <div class="hero-layout">
+          <figure class="hero-portrait-card">
+            ${portrait ? `<img class="hero-portrait" src="${escapeHtml(portrait)}" alt="Elier Loya" fetchpriority="low">` : ''}
+            <figcaption><strong>Elier Loya</strong><span>Digital Product Owner · Ex-COO startup</span></figcaption>
+          </figure>
+          <div class="info-container">
+            <span class="hero-eyebrow">${escapeHtml(hero.eyebrow)}</span>
+            <h1 class="hero-title shiny">${escapeHtml(hero.title)}</h1>
+            <p class="hero-subtitle">${escapeHtml(hero.subtitle)}</p>
+            <p class="hero-description">${escapeHtml(hero.description)}</p>
+            <div class="hero-actions">
+              <a class="hero-button" href="mailto:hola@elelier.com">${escapeHtml(info.contact)}</a>
+              <a class="hero-services-link" href="${route}servicios/">${escapeHtml(hero.servicesCta)} <span aria-hidden="true">→</span></a>
+            </div>
+          </div>
+        </div>
+      </div>
       <ul>${info.sections.map((item) => `<li>${escapeHtml(item)}</li>`).join('')}</ul>
-      <p><a href="mailto:hola@elelier.com">${escapeHtml(info.contact)}</a></p>
     </main>`;
   if (!html.includes('<div id="root"></div>')) {
     throw new Error('Cannot find CRA root in localized HTML source');
