@@ -11,8 +11,8 @@ const chubbAutoUrl =
 const expectedDynamicRedirects = [
   '/proyecto/:token /index.html 200',
   '/proyecto/:token/ /index.html 200',
-  '/cotizacion/:id /index.html 200',
-  '/cotizacion/:id/ /index.html 200',
+  '/cotizacion/:id / 200',
+  '/cotizacion/:id/ / 200',
   '/mockup/:id /index.html 200',
   '/mockup/:id/ /index.html 200',
   '/admin/leads /index.html 200',
