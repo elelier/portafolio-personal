@@ -9,7 +9,8 @@ const EXTERNAL_URL_MAP = {
   '00133': 'https://www.canva.com/design/DAGn0jLRM2k/62nYjyNV7C8q6g2h_ekZ2Q/view',
   '00134': 'https://www.canva.com/design/DAGn8_3MaeA/jDuD68zakM740t7Rhv7gFQ/view',
   '00135': 'https://www.canva.com/design/DAGo4p8xR1M/9kH2vP6Lm3NqT8wF5jA2oQ/view',
-  '00136': 'https://www.canva.com/design/DAGo7n2wK9P/2rL5bC8mN7fG6tU4hK9sXv/view'
+  '00136': 'https://www.canva.com/design/DAGo7n2wK9P/2rL5bC8mN7fG6tU4hK9sXv/view',
+  '00173': 'https://www.canva.com/design/DAHeHbArr6g/qepyameCfivjKZkIvRrmVg/view?utm_content=DAHeHbArr6g&utm_campaign=designshare&utm_medium=link2&utm_source=uniquelinks&utlId=hbd1c657fca'
 };
 
 const translations = {
