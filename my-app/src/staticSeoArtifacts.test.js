@@ -73,6 +73,11 @@ describe('static SEO artifacts', () => {
     expect(sitemap).not.toContain('/entradas/2408_IA_Transforma_ecommerce');
   });
 
+  it('sets noindex on quotation responses before React runs', () => {
+    const headers = read(path.join(publicDir, '_headers'));
+    expect(headers).toMatch(/^\/cotizacion\/\*\r?\n[ \t]+X-Robots-Tag: noindex, nofollow\r?$/m);
+  });
+
   it('keeps Cloudflare Pages SPA rewrites narrowly scoped to dynamic routes', () => {
     expect(fs.existsSync(redirectsPath)).toBe(true);
 
