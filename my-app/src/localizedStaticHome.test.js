@@ -18,6 +18,9 @@ describe('trilingual public routes and initial HTML', () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'elelier-i18n-'));
     try {
       fs.copyFileSync(path.resolve(__dirname, '../public/index.html'), path.join(dir, 'index.html'));
+      fs.writeFileSync(path.join(dir, 'asset-manifest.json'), JSON.stringify({
+        files: { 'static/media/home-portrait.webp': '/static/media/portrait.hash.webp' }
+      }));
       const processResult = spawnSync(process.execPath, [path.resolve(__dirname, '../scripts/generate-localized-home.js')], {
         env: { ...process.env, STATIC_ROUTE_BUILD_DIR: dir },
         encoding: 'utf8'
@@ -35,6 +38,13 @@ describe('trilingual public routes and initial HTML', () => {
       expect(html).toContain('<meta name="robots" content="index,follow"');
       expect(html).toContain('<main lang="' + ({ es: 'es-MX', en: 'en', 'pt-br': 'pt-BR' })[lang] + '"');
       const document = new DOMParser().parseFromString(html, 'text/html');
+      const [hero] = require('./i18n/homeHero.json')[lang];
+      expect(document.body.dataset.theme).toBe('dark');
+      expect(document.querySelectorAll('h1')).toHaveLength(1);
+      expect(document.querySelector('main .hero-layout h1.hero-title').textContent).toBe(hero.title);
+      expect(document.querySelector('.hero-description').textContent).toBe(hero.description);
+      expect(document.querySelector('.hero-portrait').getAttribute('src')).toBe('/static/media/portrait.hash.webp');
+      expect(document.querySelector('.hero-services-link').getAttribute('href')).toBe(HOME_PATHS[lang] + 'servicios/');
       expect(document.querySelectorAll('link[rel="canonical"]')).toHaveLength(1);
       expect(document.querySelectorAll('link[rel="alternate"][hreflang]')).toHaveLength(4);
       for (const selector of ['link[rel="canonical"]', 'link[rel="alternate"][hreflang]', 'meta[name="description"]', 'meta[property="og:url"]']) {

@@ -1,0 +1,38 @@
+{
+  "es": [
+    {
+      "eyebrow": "Producto digital · Operaciones · IA aplicada",
+      "title": "Transformo procesos complicados en soluciones que realmente funcionan.",
+      "subtitle": "Ex-COO de GoFarma y Digital Product Owner en CHUBB.",
+      "description": "Hago webs, apps, automatizaciones y chatbots con IA para negocios y equipos: de la idea a algo que funciona, con precio claro desde el inicio.",
+      "servicesCta": "Servicios y precios",
+      "icon": "🧪",
+      "cta": "Conversemos",
+      "secondaryCta": "Ver trayectoria"
+    }
+  ],
+  "en": [
+    {
+      "eyebrow": "Digital product · Operations · Applied AI",
+      "title": "I turn complex business processes into digital solutions that actually work",
+      "subtitle": "Ex-COO at GoFarma and Digital Product Owner at CHUBB.",
+      "description": "I build websites, apps, automation and AI chatbots for businesses and teams: from idea to something that works, with a clear price from day one.",
+      "servicesCta": "Services and pricing",
+      "icon": "🧪",
+      "cta": "Let’s connect",
+      "secondaryCta": "View experience"
+    }
+  ],
+  "pt-br": [
+    {
+      "eyebrow": "Produto digital · Operações · IA aplicada",
+      "title": "Transformo processos complexos em soluções que realmente funcionam.",
+      "subtitle": "Ex-COO da GoFarma e Digital Product Owner na CHUBB.",
+      "description": "Faço sites, apps, automações e chatbots com IA para negócios e equipes: da ideia a algo que funciona, com preço claro desde o início.",
+      "servicesCta": "Serviços e preços",
+      "icon": "🧪",
+      "cta": "Vamos conversar",
+      "secondaryCta": "Ver minha trajetória"
+    }
+  ]
+}
