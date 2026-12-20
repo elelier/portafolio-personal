@@ -17,7 +17,27 @@ import {
   postLanguages,
   readingMinutes,
 } from '../data/blogPosts';
+import { servicesPath } from '../data/servicesCatalog';
 import '../styles/components/Blog.css';
+
+const SEVA_ARTICLE_SLUG = 'vender-mis-cosas-con-mi-propia-app';
+const SEVA_ARTICLE_CTA = {
+  es: {
+    back: 'Volver a Servicios',
+    text: '¿Tienes un proceso que todavía coordinas a mano? Cuéntame qué se atora y cómo lo resuelves hoy.',
+    link: 'Cuéntame tu proceso',
+  },
+  en: {
+    back: 'Back to Services',
+    text: 'Do you still coordinate a process by hand? Tell me what gets stuck and how you handle it today.',
+    link: 'Tell me about your process',
+  },
+  'pt-br': {
+    back: 'Voltar para Serviços',
+    text: 'Você ainda coordena algum processo manualmente? Conte o que trava e como resolve isso hoje.',
+    link: 'Conte seu processo',
+  },
+};
 
 function useReadingProgress(ref) {
   const [progress, setProgress] = useState(0);
@@ -91,6 +111,7 @@ function BlogPost({ posts }) {
   const url = `https://elelier.com${blogPath(language, post.slug)}`;
   const more = getPublishedPosts(posts).filter((p) => p.slug !== post.slug).slice(0, 2);
   const home = homePathFor(language);
+  const isSevaArticle = post.slug === SEVA_ARTICLE_SLUG;
 
   return (
     <main className="post-page">
@@ -120,6 +141,7 @@ function BlogPost({ posts }) {
 
       <article ref={articleRef} className="post" lang={contentLang === language ? undefined : contentLang}>
         <header className="post-header">
+          {isSevaArticle && <Link to={`${servicesPath(language)}#caso-seva`} className="post-back">← {SEVA_ARTICLE_CTA[language].back}</Link>}
           <Link to={blogPath(language)} className="post-back" lang={language}>← {t.back}</Link>
           {(copy.tags || post.tags)?.length > 0 && (
             <ul className="blog-tags" aria-label="Tags">
@@ -161,6 +183,15 @@ function BlogPost({ posts }) {
         )}
 
         <BlogBody body={copy.body} skipSrc={post.cover} />
+
+        {isSevaArticle && (
+          <section className="post-seva-cta" aria-label={SEVA_ARTICLE_CTA[language].link} lang={language}>
+            <p>{SEVA_ARTICLE_CTA[language].text}</p>
+            <Link to={`${servicesPath(language)}#cuentame`} className="blog-button blog-button--primary">
+              {SEVA_ARTICLE_CTA[language].link}
+            </Link>
+          </section>
+        )}
 
         <footer className="post-footer" lang={language}>
           <div className="post-author">

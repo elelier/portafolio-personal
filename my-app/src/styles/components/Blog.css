@@ -414,6 +414,29 @@
   line-height: 1.55;
 }
 
+.post-seva-cta {
+  display: grid;
+  gap: 10px;
+  margin-top: 36px;
+  padding: clamp(22px, 3vw, 32px);
+  border: 1px solid var(--blog-line);
+  border-radius: var(--blog-radius);
+  background: var(--blog-surface);
+  box-shadow: var(--ui-card-shadow);
+}
+
+.post-seva-cta p {
+  max-width: 65ch;
+  margin: 0;
+  color: var(--color-text);
+  font-size: clamp(1.05rem, 1.6vw, 1.2rem);
+  line-height: 1.6;
+}
+
+.post-seva-cta .blog-button {
+  justify-self: start;
+}
+
 .post-meta {
   display: flex;
   flex-wrap: wrap;

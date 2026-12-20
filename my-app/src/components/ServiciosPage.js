@@ -20,6 +20,27 @@ import portrait from '../assets/images/profile-picture-elier2.png';
 import '../styles/components/Blog.css';
 import '../styles/components/ServiciosPage.css';
 
+const SEVA_CASE_COPY = {
+  es: {
+    title: 'Organizar una venta de mudanza',
+    description: 'Un catálogo privado para llevar preguntas y apartados sin perder de vista cada artículo.',
+    link: 'Ver caso',
+    imageAlt: 'Portada de SeVa: catálogo privado con acceso por invitación.',
+  },
+  en: {
+    title: 'Organizing a moving sale',
+    description: 'A private catalog to track questions and holds without losing sight of each item.',
+    link: 'Read the case',
+    imageAlt: 'SeVa cover: a private catalog with invite-only access.',
+  },
+  'pt-br': {
+    title: 'Organizar uma venda de mudança',
+    description: 'Um catálogo privado para acompanhar perguntas e reservas sem perder nenhum objeto de vista.',
+    link: 'Ver o caso',
+    imageAlt: 'Capa do SeVa: catálogo privado com acesso por convite.',
+  },
+};
+
 function ServiceRow({ id, index, language, t }) {
   const service = t.services[id];
   const example = service.example ? getExample(service.example) : null;
@@ -206,7 +227,43 @@ function ServiciosPage() {
   useEffect(() => {
     if (!hash) return;
     const target = document.getElementById(hash.slice(1));
-    if (target) target.scrollIntoView();
+    if (!target) return;
+
+    let active = true;
+    let timeoutId;
+    let frameId;
+    target.scrollIntoView();
+
+    const imagesAboveTarget = [...document.querySelectorAll('.svc-page img')]
+      .filter((image) => target.compareDocumentPosition(image) & Node.DOCUMENT_POSITION_PRECEDING);
+    const waitForImage = (image) => {
+      if (image.complete) return Promise.resolve();
+      const loaded = new Promise((resolve) => {
+        image.addEventListener('load', resolve, { once: true });
+        image.addEventListener('error', resolve, { once: true });
+      });
+      // A direct deep link can leave lazy images above the anchor unloaded until after
+      // the first scroll. Load that small, preceding set so their layout has settled.
+      image.loading = 'eager';
+      return loaded;
+    };
+    const settleAnchor = async () => {
+      const fontsReady = document.fonts?.ready || Promise.resolve();
+      await Promise.race([
+        Promise.all([fontsReady, ...imagesAboveTarget.map(waitForImage)]),
+        new Promise((resolve) => { timeoutId = window.setTimeout(resolve, 2000); }),
+      ]);
+      if (!active) return;
+      frameId = window.requestAnimationFrame(() => {
+        frameId = window.requestAnimationFrame(() => target.scrollIntoView());
+      });
+    };
+    settleAnchor();
+    return () => {
+      active = false;
+      window.clearTimeout(timeoutId);
+      if (frameId) window.cancelAnimationFrame(frameId);
+    };
   }, [hash]);
 
   return (
@@ -263,6 +320,18 @@ function ServiciosPage() {
       <section className="svc-section svc-process" aria-labelledby="svc-process-title">
         <h2 id="svc-process-title">{t.processTitle}</h2>
         <p>{t.processText}</p>
+      </section>
+
+      <section id="caso-seva" className="svc-section svc-case-study" aria-labelledby="svc-case-study-title">
+        <img className="svc-case-study__image" src="/images/blog/seva/portada.webp" alt={SEVA_CASE_COPY[language].imageAlt} loading="lazy" decoding="async" width="1200" height="630" />
+        <div className="svc-case-study__copy">
+          <p className="blog-eyebrow">SeVa</p>
+          <h2 id="svc-case-study-title">{SEVA_CASE_COPY[language].title}</h2>
+          <p>{SEVA_CASE_COPY[language].description}</p>
+          <Link to={blogPath(language, 'vender-mis-cosas-con-mi-propia-app')} className="svc-case-study__link">
+            {SEVA_CASE_COPY[language].link} <span aria-hidden="true">→</span>
+          </Link>
+        </div>
       </section>
 
       <section id="cuentame" className="svc-section svc-contact" aria-labelledby="svc-form-title">

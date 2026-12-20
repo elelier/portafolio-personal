@@ -46,7 +46,7 @@ const posts = [
   },
 ];
 
-const render = (path, language = 'es') => {
+const render = (path, language = 'es', articlePosts = posts) => {
   const container = document.createElement('div');
   document.body.appendChild(container);
   const root = createRoot(container);
@@ -59,7 +59,7 @@ const render = (path, language = 'es') => {
               {['', '/en', '/pt-br'].map((prefix) => (
                 <React.Fragment key={prefix}>
                   <Route path={`${prefix}/blog`} element={<Blog posts={posts} />} />
-                  <Route path={`${prefix}/blog/:slug`} element={<BlogPost posts={posts} />} />
+                  <Route path={`${prefix}/blog/:slug`} element={<BlogPost posts={articlePosts} />} />
                 </React.Fragment>
               ))}
             </Routes>
@@ -155,6 +155,31 @@ describe('blog', () => {
     expect(container.textContent).toContain('apenas em espanhol');
     expect(container.querySelector('.post').getAttribute('lang')).toBe('es');
     expect(container.querySelector('.post-back').getAttribute('href')).toBe('/pt-br/blog/');
+    cleanup();
+  });
+
+  it.each([
+    ['/blog/vender-mis-cosas-con-mi-propia-app/', 'es', '← Volver a Servicios', '/servicios/#caso-seva', 'Cuéntame tu proceso', '/servicios/#cuentame'],
+    ['/en/blog/vender-mis-cosas-con-mi-propia-app/', 'en', '← Back to Services', '/en/servicios/#caso-seva', 'Tell me about your process', '/en/servicios/#cuentame'],
+    ['/pt-br/blog/vender-mis-cosas-con-mi-propia-app/', 'pt-br', '← Voltar para Serviços', '/pt-br/servicios/#caso-seva', 'Conte seu processo', '/pt-br/servicios/#cuentame'],
+  ])('agrega navegación específica del artículo SeVa en %s', (path, language, backText, backHref, ctaText, ctaHref) => {
+    const { container, cleanup } = render(path, language, getPublishedPosts());
+    const articleLinks = [...container.querySelectorAll('.post-header a.post-back')];
+    expect(articleLinks[0].textContent).toBe(backText);
+    expect(articleLinks[0].getAttribute('href')).toBe(backHref);
+    expect(articleLinks[0].hasAttribute('target')).toBe(false);
+    const cta = container.querySelector('.post-seva-cta');
+    expect(cta.textContent).toContain(ctaText);
+    expect(cta.querySelector('a').getAttribute('href')).toBe(ctaHref);
+    expect(cta.textContent).toMatch(/proceso|processo|process/i);
+    expect(container.querySelector('h1').textContent).toBeTruthy();
+    cleanup();
+  });
+
+  it('no agrega navegación de SeVa a otros artículos', () => {
+    const { container, cleanup } = render('/blog/primero/');
+    expect(container.querySelector('.post-seva-cta')).toBeNull();
+    expect([...container.querySelectorAll('.post-header a.post-back')].some((link) => link.getAttribute('href') === '/servicios/#caso-seva')).toBe(false);
     cleanup();
   });
 
